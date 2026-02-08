@@ -1,0 +1,59 @@
+import { Screen } from "screen.slint";
+
+component CounterButton inherits Rectangle {
+    in property <string> label: "";
+    callback pressed();
+
+    height: 40px;
+    border-radius: 8px;
+    background: touch.has-hover ? #2a2a4a : #232342;
+
+    Text {
+        text: label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: #d8d8f0;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    touch := TouchArea {
+        clicked => { root.pressed(); }
+    }
+}
+
+export component CounterScreen inherits Screen {
+    in property <int> count: 0;
+
+    spacing: 12px;
+    padding: 12px;
+
+    Text {
+        text: "Counter";
+        font-size: 20px;
+        font-weight: 700;
+        color: #f2f2ff;
+    }
+
+    Text {
+        text: "Count: " + count;
+        font-size: 18px;
+        color: #d8d8f0;
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        CounterButton {
+            horizontal-stretch: 1;
+            label: "-";
+            pressed => { root.intent("counter.decrement", ""); }
+        }
+
+        CounterButton {
+            horizontal-stretch: 1;
+            label: "+";
+            pressed => { root.intent("counter.increment", ""); }
+        }
+    }
+}

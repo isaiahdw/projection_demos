@@ -1,0 +1,41 @@
+export component TileCell inherits Rectangle {
+    in property <string> label: "";
+    in property <string> tap_index: "";
+    in property <bool> is_blank: false;
+    in property <bool> is_hint_from: false;
+    in property <bool> is_hint_to: false;
+    in property <int> style_size: 52;
+    in property <int> style_border_radius: 6;
+    in property <int> style_border_width: 1;
+    in property <int> style_font_size: 16;
+    in property <int> style_font_weight: 700;
+    callback tapped(index: string);
+
+    width: style_size * 1px;
+    height: style_size * 1px;
+    border-radius: style_border_radius * 1px;
+    border-width: (is_blank && !is_hint_to) ? 0px : style_border_width * 1px;
+    border-color: is_hint_from
+        ? #8b6534
+        : (is_hint_to ? #2f6b8f : (is_blank ? transparent : #3a3a5a));
+    background: is_hint_from
+        ? #6a4b1f
+        : (is_hint_to ? #214e69 : (is_blank ? #18182a : (touch.has-hover ? #2a2a4a : #232342)));
+
+    Text {
+        text: is_blank ? "" : label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: #e8e8ff;
+        font-size: style_font_size * 1px;
+        font-weight: style_font_weight;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            if (!root.is_blank) {
+                root.tapped(root.tap_index);
+            }
+        }
+    }
+}

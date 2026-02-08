@@ -1,0 +1,22 @@
+import { Screen } from "screen.slint";
+
+export component HelloScreen inherits Screen {
+    in property <string> greeting: "Hello, Projection!";
+
+    spacing: 12px;
+    padding: 12px;
+
+    Text {
+        text: greeting;
+        font-size: 24px;
+        font-weight: 700;
+        color: #f2f2ff;
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: "ProjectionDemos is running.";
+        font-size: 13px;
+        color: #b8b8d0;
+    }
+}

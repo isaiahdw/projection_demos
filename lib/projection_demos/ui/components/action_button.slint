@@ -1,0 +1,25 @@
+export component ActionButton inherits Rectangle {
+    in property <string> label: "";
+    in property <int> style_height: 34;
+    in property <int> style_border_radius: 6;
+    in property <int> style_font_size: 12;
+    in property <int> style_font_weight: 600;
+    callback pressed();
+
+    height: style_height * 1px;
+    border-radius: style_border_radius * 1px;
+    background: touch.has-hover ? #2a2a4a : #232342;
+
+    Text {
+        text: label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: #d8d8f0;
+        font-size: style_font_size * 1px;
+        font-weight: style_font_weight;
+    }
+
+    touch := TouchArea {
+        clicked => { root.pressed(); }
+    }
+}

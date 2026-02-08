@@ -1,0 +1,44 @@
+export component FloatingTile inherits Rectangle {
+    in property <string> label: "";
+    in property <string> image_src: "";
+    in property <int> tile_pos: 0;
+    in property <int> board_size: 5;
+    in property <int> slide_ms: 140;
+    in property <length> cell_size: 52px;
+    in property <length> gap: 6px;
+    in property <length> board_padding: 8px;
+    in property <int> style_border_radius: 6;
+    in property <int> style_border_width: 1;
+    in property <int> style_font_size: 16;
+    in property <int> style_font_weight: 700;
+    in property <bool> is_hint_from: false;
+    in property <bool> is_hint_to: false;
+
+    x: board_padding + Math.mod(tile_pos, board_size) * (cell_size + gap);
+    y: board_padding + Math.floor(tile_pos / board_size) * (cell_size + gap);
+    width: cell_size;
+    height: cell_size;
+    border-radius: style_border_radius * 1px;
+    border-width: style_border_width * 1px;
+    border-color: is_hint_from ? #8b6534 : (is_hint_to ? #2f6b8f : #3a3a5a);
+    background: is_hint_from ? #6a4b1f : (is_hint_to ? #214e69 : #232342);
+
+    animate x {
+        duration: slide_ms * 1ms;
+        easing: ease-out;
+    }
+
+    animate y {
+        duration: slide_ms * 1ms;
+        easing: ease-out;
+    }
+
+    Text {
+        text: label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: #e8e8ff;
+        font-size: style_font_size * 1px;
+        font-weight: style_font_weight;
+    }
+}

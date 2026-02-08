@@ -1,0 +1,490 @@
+import { Screen } from "screen.slint";
+import { ActionButton } from "components/action_button.slint";
+import { TileCell } from "components/tile_cell.slint";
+import { FloatingTile } from "components/floating_tile.slint";
+
+export component PuzzleScreen inherits Screen {
+    in property <[int]> tiles;
+    in property <[string]> tile_table_ids;
+    in property <int> action_button_border_radius: 6;
+    in property <int> action_button_font_size: 12;
+    in property <int> action_button_font_weight: 600;
+    in property <int> action_button_height: 34;
+    in property <[string]> tile_table_label;
+    in property <[int]> tile_table_pos;
+    in property <[string]> tile_table_image_src;
+    in property <int> tile_cell_board_padding: 8;
+    in property <int> tile_cell_border_radius: 6;
+    in property <int> tile_cell_border_width: 1;
+    in property <int> tile_cell_font_size: 16;
+    in property <int> tile_cell_font_weight: 700;
+    in property <int> tile_cell_gap: 6;
+    in property <int> tile_cell_size: 52;
+    in property <int> floating_tile_border_radius: 6;
+    in property <int> floating_tile_border_width: 1;
+    in property <int> floating_tile_font_size: 16;
+    in property <int> floating_tile_font_weight: 700;
+    in property <int> size: 5;
+    in property <int> moves: 0;
+    in property <int> seconds: 0;
+    in property <bool> running: false;
+    in property <bool> won: false;
+    in property <bool> auto_solving: false;
+    in property <int> step_ms: 100;
+    in property <string> status_text: "Tap Shuffle to begin";
+    in property <string> hint_text: "";
+    in property <int> hint_from: 99;
+    in property <int> hint_to: 99;
+    property <length> board_padding: tile_cell_board_padding * 1px;
+    property <length> cell_size: tile_cell_size * 1px;
+    property <length> cell_gap: tile_cell_gap * 1px;
+    property <int> slide_ms: Math.max(140, step_ms + 40);
+
+    // Auto-step while solving so playback appears human-paced.
+    solve_timer := Timer {
+        interval: slide_ms * 1ms;
+        running: auto_solving;
+        triggered => {
+            root.intent("puzzle.solve_step", "");
+        }
+    }
+
+    spacing: 10px;
+    padding: 8px;
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        ActionButton {
+            horizontal-stretch: 1;
+            label: "Shuffle";
+            style_height: root.action_button_height;
+            style_border_radius: root.action_button_border_radius;
+            style_font_size: root.action_button_font_size;
+            style_font_weight: root.action_button_font_weight;
+            pressed => { root.intent("puzzle.shuffle", ""); }
+        }
+
+        ActionButton {
+            horizontal-stretch: 1;
+            label: "Hint";
+            style_height: root.action_button_height;
+            style_border_radius: root.action_button_border_radius;
+            style_font_size: root.action_button_font_size;
+            style_font_weight: root.action_button_font_weight;
+            pressed => { root.intent("puzzle.hint", ""); }
+        }
+
+        ActionButton {
+            horizontal-stretch: 1;
+            label: "Solve";
+            style_height: root.action_button_height;
+            style_border_radius: root.action_button_border_radius;
+            style_font_size: root.action_button_font_size;
+            style_font_weight: root.action_button_font_weight;
+            pressed => { root.intent("puzzle.solve", ""); }
+        }
+    }
+
+    Rectangle {
+        border-radius: 6px;
+        background: #17172a;
+
+        VerticalLayout {
+            padding: root.board_padding;
+            spacing: root.cell_gap;
+            HorizontalLayout {
+                spacing: root.cell_gap;
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "0";
+                    is_blank: tiles[0] == 0;
+                    is_hint_from: hint_from == 0;
+                    is_hint_to: hint_to == 0;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "1";
+                    is_blank: tiles[1] == 0;
+                    is_hint_from: hint_from == 1;
+                    is_hint_to: hint_to == 1;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "2";
+                    is_blank: tiles[2] == 0;
+                    is_hint_from: hint_from == 2;
+                    is_hint_to: hint_to == 2;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "3";
+                    is_blank: tiles[3] == 0;
+                    is_hint_from: hint_from == 3;
+                    is_hint_to: hint_to == 3;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "4";
+                    is_blank: tiles[4] == 0;
+                    is_hint_from: hint_from == 4;
+                    is_hint_to: hint_to == 4;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: root.cell_gap;
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "5";
+                    is_blank: tiles[5] == 0;
+                    is_hint_from: hint_from == 5;
+                    is_hint_to: hint_to == 5;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "6";
+                    is_blank: tiles[6] == 0;
+                    is_hint_from: hint_from == 6;
+                    is_hint_to: hint_to == 6;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "7";
+                    is_blank: tiles[7] == 0;
+                    is_hint_from: hint_from == 7;
+                    is_hint_to: hint_to == 7;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "8";
+                    is_blank: tiles[8] == 0;
+                    is_hint_from: hint_from == 8;
+                    is_hint_to: hint_to == 8;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "9";
+                    is_blank: tiles[9] == 0;
+                    is_hint_from: hint_from == 9;
+                    is_hint_to: hint_to == 9;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: root.cell_gap;
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "10";
+                    is_blank: tiles[10] == 0;
+                    is_hint_from: hint_from == 10;
+                    is_hint_to: hint_to == 10;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "11";
+                    is_blank: tiles[11] == 0;
+                    is_hint_from: hint_from == 11;
+                    is_hint_to: hint_to == 11;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "12";
+                    is_blank: tiles[12] == 0;
+                    is_hint_from: hint_from == 12;
+                    is_hint_to: hint_to == 12;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "13";
+                    is_blank: tiles[13] == 0;
+                    is_hint_from: hint_from == 13;
+                    is_hint_to: hint_to == 13;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "14";
+                    is_blank: tiles[14] == 0;
+                    is_hint_from: hint_from == 14;
+                    is_hint_to: hint_to == 14;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: root.cell_gap;
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "15";
+                    is_blank: tiles[15] == 0;
+                    is_hint_from: hint_from == 15;
+                    is_hint_to: hint_to == 15;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "16";
+                    is_blank: tiles[16] == 0;
+                    is_hint_from: hint_from == 16;
+                    is_hint_to: hint_to == 16;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "17";
+                    is_blank: tiles[17] == 0;
+                    is_hint_from: hint_from == 17;
+                    is_hint_to: hint_to == 17;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "18";
+                    is_blank: tiles[18] == 0;
+                    is_hint_from: hint_from == 18;
+                    is_hint_to: hint_to == 18;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "19";
+                    is_blank: tiles[19] == 0;
+                    is_hint_from: hint_from == 19;
+                    is_hint_to: hint_to == 19;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: root.cell_gap;
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "20";
+                    is_blank: tiles[20] == 0;
+                    is_hint_from: hint_from == 20;
+                    is_hint_to: hint_to == 20;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "21";
+                    is_blank: tiles[21] == 0;
+                    is_hint_from: hint_from == 21;
+                    is_hint_to: hint_to == 21;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "22";
+                    is_blank: tiles[22] == 0;
+                    is_hint_from: hint_from == 22;
+                    is_hint_to: hint_to == 22;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "23";
+                    is_blank: tiles[23] == 0;
+                    is_hint_from: hint_from == 23;
+                    is_hint_to: hint_to == 23;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+                TileCell {
+                    label: "";
+                    style_size: root.tile_cell_size;
+                    style_border_radius: root.tile_cell_border_radius;
+                    style_border_width: root.tile_cell_border_width;
+                    style_font_size: root.tile_cell_font_size;
+                    style_font_weight: root.tile_cell_font_weight;
+                    tap_index: "24";
+                    is_blank: tiles[24] == 0;
+                    is_hint_from: hint_from == 24;
+                    is_hint_to: hint_to == 24;
+                    tapped(index) => { root.intent("puzzle.tap", index); }
+                }
+            }
+
+        }
+
+        for _tile[index] in root.tile_table_pos : FloatingTile {
+            label: root.tile_table_label[index];
+            image_src: root.tile_table_image_src[index];
+            tile_pos: root.tile_table_pos[index];
+            is_hint_from: root.tile_table_pos[index] == root.hint_from;
+            is_hint_to: root.tile_table_pos[index] == root.hint_to;
+            board_size: root.size;
+            slide_ms: root.slide_ms;
+            cell_size: root.cell_size;
+            gap: root.cell_gap;
+            board_padding: root.board_padding;
+            style_border_radius: root.floating_tile_border_radius;
+            style_border_width: root.floating_tile_border_width;
+            style_font_size: root.floating_tile_font_size;
+            style_font_weight: root.floating_tile_font_weight;
+        }
+    }
+
+    Rectangle {
+        border-radius: 6px;
+        background: #1c1c33;
+
+        VerticalLayout {
+            padding: 8px;
+            spacing: 4px;
+
+            Text {
+                text: status_text;
+                color: #d8d8f0;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: hint_text;
+                color: #9ec8ff;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: auto_solving ? "Auto-solving" : (running ? "Playing" : (won ? "Solved" : "Idle"));
+                color: #8a8ab0;
+                font-size: 11px;
+            }
+        }
+    }
+}
