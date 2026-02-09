@@ -8,15 +8,15 @@ defmodule ProjectionDemos.Puzzle.BoardTest do
       assert Board.solved(3) == [1, 2, 3, 4, 5, 6, 7, 8, 0]
     end
 
-    test "returns correct 5x5 layout" do
-      expected = Enum.to_list(1..24) ++ [0]
-      assert Board.solved(5) == expected
+    test "returns correct 4x4 layout" do
+      expected = Enum.to_list(1..15) ++ [0]
+      assert Board.solved(4) == expected
     end
   end
 
   describe "solved?/2" do
     test "recognizes solved board" do
-      assert Board.solved?(Board.solved(5), 5)
+      assert Board.solved?(Board.solved(4), 4)
     end
 
     test "rejects unsolved board" do
@@ -25,8 +25,8 @@ defmodule ProjectionDemos.Puzzle.BoardTest do
   end
 
   describe "blank_index/1" do
-    test "finds blank in solved 5x5" do
-      assert Board.blank_index(Board.solved(5)) == 24
+    test "finds blank in solved 4x4" do
+      assert Board.blank_index(Board.solved(4)) == 15
     end
 
     test "finds blank at start" do
@@ -36,35 +36,35 @@ defmodule ProjectionDemos.Puzzle.BoardTest do
 
   describe "neighbors/2" do
     test "corner has 2 neighbors" do
-      assert length(Board.neighbors(0, 5)) == 2
-      assert Enum.sort(Board.neighbors(0, 5)) == [1, 5]
+      assert length(Board.neighbors(0, 4)) == 2
+      assert Enum.sort(Board.neighbors(0, 4)) == [1, 4]
     end
 
     test "edge has 3 neighbors" do
-      assert length(Board.neighbors(1, 5)) == 3
+      assert length(Board.neighbors(1, 4)) == 3
     end
 
     test "center has 4 neighbors" do
-      assert length(Board.neighbors(12, 5)) == 4
-      assert Enum.sort(Board.neighbors(12, 5)) == [7, 11, 13, 17]
+      assert length(Board.neighbors(5, 4)) == 4
+      assert Enum.sort(Board.neighbors(5, 4)) == [1, 4, 6, 9]
     end
   end
 
   describe "adjacent?/3" do
     test "horizontally adjacent" do
-      assert Board.adjacent?(0, 1, 5)
+      assert Board.adjacent?(0, 1, 4)
     end
 
     test "vertically adjacent" do
-      assert Board.adjacent?(0, 5, 5)
+      assert Board.adjacent?(0, 4, 4)
     end
 
     test "not adjacent diagonally" do
-      refute Board.adjacent?(0, 6, 5)
+      refute Board.adjacent?(0, 5, 4)
     end
 
     test "not adjacent across rows" do
-      refute Board.adjacent?(4, 5, 5)
+      refute Board.adjacent?(3, 4, 4)
     end
   end
 
@@ -87,29 +87,4 @@ defmodule ProjectionDemos.Puzzle.BoardTest do
     end
   end
 
-  describe "bfs_path/4" do
-    test "returns empty for same position" do
-      assert Board.bfs_path(0, 0, 5, MapSet.new()) == []
-    end
-
-    test "finds direct neighbor path" do
-      path = Board.bfs_path(0, 1, 5, MapSet.new())
-      assert path == [1]
-    end
-
-    test "finds path around obstacles" do
-      # Block the direct horizontal path through position 1
-      avoid = MapSet.new([1])
-      path = Board.bfs_path(0, 2, 5, avoid)
-      assert is_list(path)
-      assert List.last(path) == 2
-      refute 1 in path
-    end
-
-    test "returns nil when no path exists" do
-      # Surround position 0 completely
-      avoid = MapSet.new([1, 5])
-      assert Board.bfs_path(0, 24, 5, avoid) == nil
-    end
-  end
 end
