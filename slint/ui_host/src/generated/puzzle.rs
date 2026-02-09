@@ -12,12 +12,19 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
         set_hint_from_from_vm(&g, screen_vm)?;
         set_hint_text_from_vm(&g, screen_vm)?;
         set_hint_to_from_vm(&g, screen_vm)?;
+        set_last_auto_step_ms_from_vm(&g, screen_vm)?;
+        set_last_second_tick_ms_from_vm(&g, screen_vm)?;
         set_moves_from_vm(&g, screen_vm)?;
+        set_recent_games_data_from_vm(&g, screen_vm)?;
         set_running_from_vm(&g, screen_vm)?;
         set_seconds_from_vm(&g, screen_vm)?;
-        set_size_from_vm(&g, screen_vm)?;
+        set_solver_ctx_last_from_from_vm(&g, screen_vm)?;
+        set_solver_ctx_last_to_from_vm(&g, screen_vm)?;
+        set_solver_ctx_steps_from_vm(&g, screen_vm)?;
         set_solver_mode_from_vm(&g, screen_vm)?;
         set_solver_status_from_vm(&g, screen_vm)?;
+        set_solver_task_pending_from_vm(&g, screen_vm)?;
+        set_solver_task_token_from_vm(&g, screen_vm)?;
         set_status_text_from_vm(&g, screen_vm)?;
         set_step_ms_from_vm(&g, screen_vm)?;
         set_tiles_from_vm(&g, screen_vm)?;
@@ -86,8 +93,20 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_hint_to_from_value(&g, path, value)?;
                   }
 
+                  if field_path == "/last_auto_step_ms" {
+                      set_last_auto_step_ms_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/last_second_tick_ms" {
+                      set_last_second_tick_ms_from_value(&g, path, value)?;
+                  }
+
                   if field_path == "/moves" {
                       set_moves_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/recent_games_data" {
+                      set_recent_games_data_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/running" {
@@ -98,8 +117,16 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_seconds_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/size" {
-                      set_size_from_value(&g, path, value)?;
+                  if field_path == "/solver_ctx_last_from" {
+                      set_solver_ctx_last_from_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_ctx_last_to" {
+                      set_solver_ctx_last_to_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_ctx_steps" {
+                      set_solver_ctx_steps_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/solver_mode" {
@@ -108,6 +135,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/solver_status" {
                       set_solver_status_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_task_pending" {
+                      set_solver_task_pending_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_task_token" {
+                      set_solver_task_token_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/status_text" {
@@ -244,8 +279,20 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_hint_to_default(&g);
                   }
 
+                  if field_path == "/last_auto_step_ms" {
+                      set_last_auto_step_ms_default(&g);
+                  }
+
+                  if field_path == "/last_second_tick_ms" {
+                      set_last_second_tick_ms_default(&g);
+                  }
+
                   if field_path == "/moves" {
                       set_moves_default(&g);
+                  }
+
+                  if field_path == "/recent_games_data" {
+                      set_recent_games_data_default(&g);
                   }
 
                   if field_path == "/running" {
@@ -256,8 +303,16 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_seconds_default(&g);
                   }
 
-                  if field_path == "/size" {
-                      set_size_default(&g);
+                  if field_path == "/solver_ctx_last_from" {
+                      set_solver_ctx_last_from_default(&g);
+                  }
+
+                  if field_path == "/solver_ctx_last_to" {
+                      set_solver_ctx_last_to_default(&g);
+                  }
+
+                  if field_path == "/solver_ctx_steps" {
+                      set_solver_ctx_steps_default(&g);
                   }
 
                   if field_path == "/solver_mode" {
@@ -266,6 +321,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/solver_status" {
                       set_solver_status_default(&g);
+                  }
+
+                  if field_path == "/solver_task_pending" {
+                      set_solver_task_pending_default(&g);
+                  }
+
+                  if field_path == "/solver_task_token" {
+                      set_solver_task_token_default(&g);
                   }
 
                   if field_path == "/status_text" {
@@ -531,6 +594,56 @@ fn set_hint_to_default(g: &crate::PuzzleState) {
     g.set_hint_to(i32::try_from(99i64).unwrap_or_default());
 }
 
+fn set_last_auto_step_ms_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("last_auto_step_ms")) {
+        return set_last_auto_step_ms_from_value(g, "/screen/vm/last_auto_step_ms", value);
+    }
+
+    set_last_auto_step_ms_default(g);
+    Ok(())
+}
+
+fn set_last_auto_step_ms_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_last_auto_step_ms(casted);
+    Ok(())
+
+}
+
+fn set_last_auto_step_ms_default(g: &crate::PuzzleState) {
+    g.set_last_auto_step_ms(i32::try_from(-1i64).unwrap_or_default());
+}
+
+fn set_last_second_tick_ms_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("last_second_tick_ms")) {
+        return set_last_second_tick_ms_from_value(g, "/screen/vm/last_second_tick_ms", value);
+    }
+
+    set_last_second_tick_ms_default(g);
+    Ok(())
+}
+
+fn set_last_second_tick_ms_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_last_second_tick_ms(casted);
+    Ok(())
+
+}
+
+fn set_last_second_tick_ms_default(g: &crate::PuzzleState) {
+    g.set_last_second_tick_ms(i32::try_from(0i64).unwrap_or_default());
+}
+
 fn set_moves_from_vm(
     g: &crate::PuzzleState,
     screen_vm: Option<&serde_json::Map<String, Value>>,
@@ -554,6 +667,36 @@ fn set_moves_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Re
 
 fn set_moves_default(g: &crate::PuzzleState) {
     g.set_moves(i32::try_from(0i64).unwrap_or_default());
+}
+
+fn set_recent_games_data_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("recent_games_data")) {
+        return set_recent_games_data_from_value(g, "/screen/vm/recent_games_data", value);
+    }
+
+    set_recent_games_data_default(g);
+    Ok(())
+}
+
+fn set_recent_games_data_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string_list(value, path)?;
+    let model = slint::VecModel::from(
+    parsed
+        .into_iter()
+        .map(slint::SharedString::from)
+        .collect::<Vec<slint::SharedString>>(),
+);
+
+    g.set_recent_games_data(slint::ModelRc::new(model));
+    Ok(())
+
+}
+
+fn set_recent_games_data_default(g: &crate::PuzzleState) {
+    g.set_recent_games_data(slint::ModelRc::new(slint::VecModel::from(vec![])));
 }
 
 fn set_running_from_vm(
@@ -604,29 +747,79 @@ fn set_seconds_default(g: &crate::PuzzleState) {
     g.set_seconds(i32::try_from(0i64).unwrap_or_default());
 }
 
-fn set_size_from_vm(
+fn set_solver_ctx_last_from_from_vm(
     g: &crate::PuzzleState,
     screen_vm: Option<&serde_json::Map<String, Value>>,
 ) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("size")) {
-        return set_size_from_value(g, "/screen/vm/size", value);
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_last_from")) {
+        return set_solver_ctx_last_from_from_value(g, "/screen/vm/solver_ctx_last_from", value);
     }
 
-    set_size_default(g);
+    set_solver_ctx_last_from_default(g);
     Ok(())
 }
 
-fn set_size_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+fn set_solver_ctx_last_from_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
     let parsed = parse_integer(value, path)?;
     let casted = i32::try_from(parsed)
         .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_size(casted);
+    g.set_solver_ctx_last_from(casted);
     Ok(())
 
 }
 
-fn set_size_default(g: &crate::PuzzleState) {
-    g.set_size(i32::try_from(4i64).unwrap_or_default());
+fn set_solver_ctx_last_from_default(g: &crate::PuzzleState) {
+    g.set_solver_ctx_last_from(i32::try_from(-1i64).unwrap_or_default());
+}
+
+fn set_solver_ctx_last_to_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_last_to")) {
+        return set_solver_ctx_last_to_from_value(g, "/screen/vm/solver_ctx_last_to", value);
+    }
+
+    set_solver_ctx_last_to_default(g);
+    Ok(())
+}
+
+fn set_solver_ctx_last_to_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_solver_ctx_last_to(casted);
+    Ok(())
+
+}
+
+fn set_solver_ctx_last_to_default(g: &crate::PuzzleState) {
+    g.set_solver_ctx_last_to(i32::try_from(-1i64).unwrap_or_default());
+}
+
+fn set_solver_ctx_steps_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_steps")) {
+        return set_solver_ctx_steps_from_value(g, "/screen/vm/solver_ctx_steps", value);
+    }
+
+    set_solver_ctx_steps_default(g);
+    Ok(())
+}
+
+fn set_solver_ctx_steps_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_solver_ctx_steps(casted);
+    Ok(())
+
+}
+
+fn set_solver_ctx_steps_default(g: &crate::PuzzleState) {
+    g.set_solver_ctx_steps(i32::try_from(0i64).unwrap_or_default());
 }
 
 fn set_solver_mode_from_vm(
@@ -673,6 +866,54 @@ fn set_solver_status_from_value(g: &crate::PuzzleState, path: &str, value: &Valu
 
 fn set_solver_status_default(g: &crate::PuzzleState) {
     g.set_solver_status("Solver: idle".into());
+}
+
+fn set_solver_task_pending_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_task_pending")) {
+        return set_solver_task_pending_from_value(g, "/screen/vm/solver_task_pending", value);
+    }
+
+    set_solver_task_pending_default(g);
+    Ok(())
+}
+
+fn set_solver_task_pending_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_bool(value, path)?;
+    g.set_solver_task_pending(parsed);
+    Ok(())
+
+}
+
+fn set_solver_task_pending_default(g: &crate::PuzzleState) {
+    g.set_solver_task_pending(false);
+}
+
+fn set_solver_task_token_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_task_token")) {
+        return set_solver_task_token_from_value(g, "/screen/vm/solver_task_token", value);
+    }
+
+    set_solver_task_token_default(g);
+    Ok(())
+}
+
+fn set_solver_task_token_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_solver_task_token(casted);
+    Ok(())
+
+}
+
+fn set_solver_task_token_default(g: &crate::PuzzleState) {
+    g.set_solver_task_token(i32::try_from(0i64).unwrap_or_default());
 }
 
 fn set_status_text_from_vm(

@@ -6,15 +6,15 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
   alias ProjectionUI.State
 
   setup do
-    Process.delete(:puzzle_recent_games)
     state = State.new(Puzzle.schema())
     {:ok, state: state}
   end
 
-  test "schema defaults to solved board", %{state: state} do
-    assert state.assigns[:tiles] == Board.solved(4)
+  test "mount starts with a shuffled running board", %{state: state} do
+    {:ok, state} = Puzzle.mount(%{}, %{}, state)
+    refute state.assigns[:tiles] == Board.solved(4)
     assert state.assigns[:moves] == 0
-    assert state.assigns[:running] == false
+    assert state.assigns[:running] == true
     assert state.assigns[:won] == false
   end
 
@@ -74,8 +74,9 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
     {:noreply, state} = Puzzle.handle_event("puzzle.stop", %{}, state)
 
     assert state.assigns[:auto_solving] == false
-    assert state.assigns[:running] == true
-    assert state.assigns[:status_text] == "Stopped. Keep playing!"
+    assert state.assigns[:running] == false
+    assert state.assigns[:status_text] == "Paused"
+    assert state.assigns[:solver_status] == "Solver: paused"
     assert state.assigns[:hint_text] == ""
     assert state.assigns[:hint_from] == 99
     assert state.assigns[:hint_to] == 99
@@ -133,10 +134,11 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
   test "solve_step progresses auto-solve and finishes solved", %{state: state} do
     solved = Board.solved(4)
     one_move_away = Board.swap(solved, 15, 14)
+    two_moves_away = Board.swap(one_move_away, 14, 10)
 
     state =
       state
-      |> State.assign(:tiles, one_move_away)
+      |> State.assign(:tiles, two_moves_away)
       |> State.assign(:running, true)
       |> State.assign(:won, false)
 
@@ -146,11 +148,10 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
 
     state =
       Enum.reduce_while(1..20, state, fn _i, acc ->
-        {:noreply, next_state} = Puzzle.handle_event("puzzle.solve_step", %{}, acc)
-
-        if next_state.assigns[:tiles] == solved do
-          {:halt, next_state}
+        if acc.assigns[:tiles] == solved do
+          {:halt, acc}
         else
+          {:noreply, next_state} = Puzzle.handle_event("puzzle.solve_step", %{}, acc)
           {:cont, next_state}
         end
       end)
@@ -163,6 +164,7 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
     assert hd(state.assigns[:high_scores]) =~ "Engine"
     assert hd(state.assigns[:high_scores]) =~ "Engine ("
     assert hd(state.assigns[:high_scores]) =~ "#{state.assigns[:moves]} "
+    assert hd(state.assigns[:high_scores]) =~ " in "
   end
 
   test "records high score when user solves", %{state: state} do
@@ -180,7 +182,7 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
 
     assert state.assigns[:won] == true
     assert state.assigns[:status_text] == "You win in 1 move!"
-    assert state.assigns[:high_scores] == ["1. 1 move - User"]
+    assert state.assigns[:high_scores] == ["1. Gold - 1 move in 0s - User"]
   end
 
   test "high scores keep last 10 games ordered by fewest moves", %{state: state} do
@@ -197,14 +199,46 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
           |> State.assign(:running, true)
           |> State.assign(:won, false)
           |> State.assign(:moves, final_moves - 1)
+          |> State.assign(:seconds, rem(i, 7))
 
         {:noreply, next_state} = Puzzle.handle_event("puzzle.tap", %{"arg" => "15"}, round_state)
         next_state
       end)
 
     assert length(state.assigns[:high_scores]) == 10
-    assert hd(state.assigns[:high_scores]) =~ "1 move"
-    assert List.last(state.assigns[:high_scores]) =~ "5 moves"
+    assert hd(state.assigns[:high_scores]) =~ "1. Gold -"
+    assert hd(state.assigns[:high_scores]) =~ "1 move in "
+    assert Enum.at(state.assigns[:high_scores], 1) =~ "2. Silver -"
+    assert Enum.at(state.assigns[:high_scores], 2) =~ "3. Bronze -"
+    assert List.last(state.assigns[:high_scores]) =~ "5 moves in "
+  end
+
+  test "high scores break move ties by quickest time", %{state: state} do
+    solved = Board.solved(4)
+    one_move_away = Board.swap(solved, 15, 14)
+
+    slower =
+      state
+      |> State.assign(:tiles, one_move_away)
+      |> State.assign(:running, true)
+      |> State.assign(:won, false)
+      |> State.assign(:moves, 0)
+      |> State.assign(:seconds, 8)
+
+    {:noreply, state} = Puzzle.handle_event("puzzle.tap", %{"arg" => "15"}, slower)
+
+    faster =
+      state
+      |> State.assign(:tiles, one_move_away)
+      |> State.assign(:running, true)
+      |> State.assign(:won, false)
+      |> State.assign(:moves, 0)
+      |> State.assign(:seconds, 3)
+
+    {:noreply, state} = Puzzle.handle_event("puzzle.tap", %{"arg" => "15"}, faster)
+
+    assert hd(state.assigns[:high_scores]) =~ "1 move in 3s"
+    assert Enum.at(state.assigns[:high_scores], 1) =~ "1 move in 8s"
   end
 
   test "solve_step is ignored when not auto_solving", %{state: state} do
@@ -233,4 +267,5 @@ defmodule ProjectionDemos.Screens.PuzzleTest do
   test "router includes puzzle route" do
     assert "puzzle" in ProjectionDemos.Router.route_names()
   end
+
 end

@@ -24,18 +24,25 @@ export component PuzzleScreen inherits Screen {
     in property <int> floating_tile_border_width: 1;
     in property <int> floating_tile_font_size: 18;
     in property <int> floating_tile_font_weight: 700;
-    in property <int> size: 4;
     in property <int> moves: 0;
     in property <int> seconds: 0;
     in property <bool> running: false;
     in property <bool> won: false;
     in property <bool> auto_solving: false;
     in property <int> auto_step_token: 0;
+    in property <int> last_auto_step_ms: -1;
+    in property <int> last_second_tick_ms: 0;
     in property <int> step_ms: 100;
     in property <string> solver_mode: "auto";
     in property <string> status_text: "Tap Shuffle to begin";
     in property <string> solver_status: "Solver: idle";
+    in property <bool> solver_task_pending: false;
+    in property <int> solver_task_token: 0;
+    in property <int> solver_ctx_last_from: -1;
+    in property <int> solver_ctx_last_to: -1;
+    in property <int> solver_ctx_steps: 0;
     in property <[string]> high_scores;
+    in property <[string]> recent_games_data;
     in property <string> hint_text: "";
     in property <int> hint_from: 99;
     in property <int> hint_to: 99;
@@ -72,12 +79,19 @@ export component PuzzleScreen inherits Screen {
 
         ActionButton {
             horizontal-stretch: 1;
-            label: "Solve";
+            label: won ? "Solved" : (auto_solving ? "Pause" : "Solve");
+            enabled: auto_solving || !won;
             style_height: root.action_button_height;
             style_border_radius: root.action_button_border_radius;
             style_font_size: root.action_button_font_size;
             style_font_weight: root.action_button_font_weight;
-            pressed => { root.intent("puzzle.solve", ""); }
+            pressed => {
+                if (auto_solving) {
+                    root.intent("puzzle.stop", "");
+                } else {
+                    root.intent("puzzle.solve", "");
+                }
+            }
         }
     }
 
@@ -366,7 +380,7 @@ export component PuzzleScreen inherits Screen {
                 tile_pos: root.tile_table_pos[index];
                 is_hint_from: root.tile_table_pos[index] == root.hint_from;
                 is_hint_to: root.tile_table_pos[index] == root.hint_to;
-                board_size: root.size;
+                board_size: 4;
                 slide_ms: root.slide_ms;
                 cell_size: root.cell_size;
                 gap: root.cell_gap;
@@ -447,8 +461,9 @@ export component PuzzleScreen inherits Screen {
 
                 for score[index] in root.high_scores : Text {
                     text: score;
-                    color: #c8c8e8;
+                    color: index == 0 ? #ffd700 : (index == 1 ? #c0c0c0 : (index == 2 ? #cd7f32 : #c8c8e8));
                     font-size: 10px;
+                    font-weight: index < 3 ? 600 : 400;
                     wrap: word-wrap;
                 }
             }
