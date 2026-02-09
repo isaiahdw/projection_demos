@@ -1,102 +1,165 @@
 defmodule ProjectionDemos.Puzzle.SolverTest do
   use ExUnit.Case, async: true
 
-  alias ProjectionDemos.Puzzle.{Board, Shuffle, Solver}
+  alias ProjectionDemos.Puzzle.{Board, Solver}
 
-  test "already solved returns empty plan" do
-    assert {:ok, []} = Solver.plan(Board.solved(5), 5)
-  end
+  setup do
+    Solver.clear_policy_cache()
 
-  test "solves a board one move from solved" do
-    solved = Board.solved(5)
-    # Swap blank (pos 24) with its neighbor (pos 23)
-    tiles = Board.swap(solved, 24, 23)
+    Application.put_env(:projection_demos, Solver,
+      backend: :teacher,
+      teacher_opts: [timeout_ms: 500, node_cap: 1_000_000, max_depth_cap: 80]
+    )
 
-    assert {:ok, moves} = Solver.plan(tiles, 5)
-    assert length(moves) >= 1
-
-    result = apply_moves(tiles, moves)
-    assert Board.solved?(result, 5)
-  end
-
-  test "solves a board two moves from solved" do
-    solved = Board.solved(5)
-    tiles = solved |> Board.swap(24, 23) |> Board.swap(23, 18)
-
-    assert {:ok, moves} = Solver.plan(tiles, 5)
-    result = apply_moves(tiles, moves)
-    assert Board.solved?(result, 5)
-  end
-
-  test "solves shuffled 5x5 boards" do
-    seed_rng(5_051)
-
-    for _ <- 1..10 do
-      tiles = Shuffle.shuffle(5)
-      assert {:ok, moves} = Solver.plan(tiles, 5)
-      result = apply_moves(tiles, moves)
-      assert Board.solved?(result, 5), "Failed to solve: #{inspect(tiles)}"
-    end
-  end
-
-  test "solves shuffled 3x3 boards" do
-    seed_rng(3_031)
-
-    for _ <- 1..20 do
-      tiles = Shuffle.shuffle(3, 100)
-      assert {:ok, moves} = Solver.plan(tiles, 3)
-      result = apply_moves(tiles, moves)
-      assert Board.solved?(result, 3), "Failed to solve 3x3: #{inspect(tiles)}"
-    end
-  end
-
-  test "all moves involve the blank" do
-    tiles = Shuffle.shuffle(5)
-    {:ok, moves} = Solver.plan(tiles, 5)
-
-    Enum.reduce(moves, tiles, fn {a, b}, current ->
-      blank = Board.blank_index(current)
-      assert a == blank or b == blank, "Move {#{a}, #{b}} doesn't involve blank at #{blank}"
-      Board.swap(current, a, b)
+    on_exit(fn ->
+      Solver.clear_policy_cache()
+      Application.delete_env(:projection_demos, Solver)
     end)
+
+    :ok
   end
 
-  test "solves known failing 3x3 regression boards" do
-    boards = [
-      [7, 2, 1, 4, 0, 5, 8, 6, 3],
-      [5, 6, 7, 2, 0, 3, 4, 8, 1]
-    ]
+  test "next_step on solved board returns done" do
+    tiles = Board.solved(4)
 
-    Enum.each(boards, fn tiles ->
-      assert {:ok, moves} = Solver.plan(tiles, 3)
-      result = apply_moves(tiles, moves)
-      assert Board.solved?(result, 3), "Failed 3x3 regression board: #{inspect(tiles)}"
-    end)
+    assert {:done, next_ctx, status} = Solver.next_step(tiles, 4, %{})
+    assert next_ctx.phase == :done
+    assert status.phase == :done
+    assert status.intent.kind == :done
   end
 
-  test "solves known failing 5x5 regression boards" do
-    boards = [
-      [11, 1, 0, 15, 19, 23, 8, 6, 16, 14, 21, 22, 13, 9, 18, 7, 24, 5, 3, 4, 20, 10, 17, 12, 2],
-      [21, 15, 0, 12, 6, 8, 13, 4, 14, 11, 7, 24, 20, 2, 10, 1, 17, 16, 3, 23, 19, 22, 18, 9, 5]
-    ]
+  test "next_step on simple scramble returns a legal move" do
+    tiles = Board.solved(4) |> Board.swap(15, 14)
 
-    Enum.each(boards, fn tiles ->
-      assert {:ok, moves} = Solver.plan(tiles, 5)
-      result = apply_moves(tiles, moves)
-      assert Board.solved?(result, 5), "Failed 5x5 regression board: #{inspect(tiles)}"
-    end)
+    assert {:ok, move, _next_ctx, status} = Solver.next_step(tiles, 4, %{})
+    assert_legal_move(tiles, 4, move)
+    assert status.phase in [:solving, :done]
+    assert status.plan.state == :executing
   end
 
-  test "returns error for unsolvable board parity" do
-    unsolvable_3x3 = [2, 1, 3, 4, 5, 6, 7, 8, 0]
-    assert {:error, _reason} = Solver.plan(unsolvable_3x3, 3)
+  test "missing policy returns policy_not_loaded" do
+    Application.put_env(:projection_demos, Solver,
+      backend: :policy_cnn,
+      policy_cnn_path: "priv/does_not_exist_policy.params"
+    )
+
+    Solver.clear_policy_cache()
+
+    tiles = Board.solved(4) |> Board.swap(15, 14)
+
+    assert {:error, :policy_not_loaded, _ctx, status} = Solver.next_step(tiles, 4, %{})
+    assert status.plan.state == :stuck
   end
 
-  defp apply_moves(tiles, moves) do
-    Enum.reduce(moves, tiles, fn {a, b}, t -> Board.swap(t, a, b) end)
+  test "auto mode falls back to teacher when cnn is unavailable" do
+    Application.put_env(:projection_demos, Solver,
+      backend: :auto,
+      policy_cnn_path: "priv/does_not_exist_policy.params",
+      teacher_opts: [timeout_ms: 500, node_cap: 1_000_000, max_depth_cap: 80]
+    )
+
+    Solver.clear_policy_cache()
+    tiles = Board.solved(4) |> Board.swap(15, 14)
+
+    assert {:ok, move, _ctx, status} = Solver.next_step(tiles, 4, %{backend: :auto})
+    assert_legal_move(tiles, 4, move)
+    assert status.backend.name == :teacher
+    assert is_map(status.backend.meta)
   end
 
-  defp seed_rng(seed) do
-    :rand.seed(:exsss, {seed, seed + 1, seed + 2})
+  test "slide16 backend returns a legal move" do
+    Application.put_env(:projection_demos, Solver, backend: :slide16)
+
+    tiles = Board.solved(4) |> Board.swap(15, 14)
+
+    assert {:ok, move, _ctx, status} = Solver.next_step(tiles, 4, %{backend: :slide16})
+    assert_legal_move(tiles, 4, move)
+    assert status.backend.name == :slide16
+    assert is_map(status.backend.meta)
+  end
+
+  test "slide16 backend avoids immediate inverse of prior move" do
+    Application.put_env(:projection_demos, Solver, backend: :slide16)
+
+    tiles = Board.solved(4) |> Board.swap(15, 14)
+    ctx = %{backend: :slide16, last_move: {15, 14}}
+
+    assert {:ok, move, _ctx, status} = Solver.next_step(tiles, 4, ctx)
+    refute move == {14, 15}
+    assert status.backend.name == :slide16
+  end
+
+  test "slide16 backend solves a deterministic 4x4 scramble" do
+    Application.put_env(:projection_demos, Solver, backend: :slide16)
+
+    tiles = deterministic_scramble(4, 18)
+    refute Board.solved?(tiles, 4)
+
+    result =
+      Enum.reduce_while(1..250, {tiles, %{backend: :slide16}}, fn _step, {current_tiles, ctx} ->
+        case Solver.next_step(current_tiles, 4, ctx) do
+          {:ok, move, next_ctx, _status} ->
+            next_tiles = apply_move(current_tiles, move)
+
+            if Board.solved?(next_tiles, 4) do
+              {:halt, {:solved, next_tiles, next_ctx}}
+            else
+              {:cont, {next_tiles, next_ctx}}
+            end
+
+          {:done, next_ctx, _status} ->
+            {:halt, {:solved, current_tiles, next_ctx}}
+
+          {:error, reason, _next_ctx, _status} ->
+            {:halt, {:error, reason, current_tiles}}
+        end
+      end)
+
+    solved = Board.solved(4)
+
+    assert match?({:solved, ^solved, _ctx}, result)
+  end
+
+  test "legacy ctx keys still allow a legal move" do
+    tiles = Board.solved(2) |> Board.swap(3, 2)
+
+    ctx = %{
+      phase: :final,
+      row: 0,
+      col: 0,
+      legacy_metric: List.duplicate(30, 15),
+      steps: 0,
+      backend: :teacher
+    }
+
+    assert {:ok, _move, _next_ctx, status} = Solver.next_step(tiles, 2, ctx)
+    assert is_list(status.notes)
+  end
+
+  defp assert_legal_move(tiles, size, {from, to}) do
+    blank = Board.blank_index(tiles)
+    assert from == blank
+    assert Board.adjacent?(from, to, size)
+  end
+
+  defp apply_move(tiles, {from, to}), do: Board.swap(tiles, from, to)
+
+  defp deterministic_scramble(size, steps) do
+    start = Board.solved(size)
+    start_blank = Board.blank_index(start)
+
+    {tiles, _blank, _prev_blank} =
+      Enum.reduce(1..steps, {start, start_blank, nil}, fn _idx,
+                                                          {current_tiles, blank, prev_blank} ->
+        next_blank =
+          blank
+          |> Board.neighbors(size)
+          |> Enum.reject(&(&1 == prev_blank))
+          |> List.first()
+
+        {Board.swap(current_tiles, blank, next_blank), next_blank, blank}
+      end)
+
+    tiles
   end
 end
