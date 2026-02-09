@@ -21,7 +21,11 @@ defmodule ProjectionDemos.MixProject do
 
   defp deps do
     [
-      {:projection, path: "../projection"}
+      {:projection, path: "../projection"},
+      {:nx, "~> 0.10"},
+      {:axon, "~> 0.8"},
+      {:exla, "~> 0.10"},
+      {:jason, "~> 1.4"}
     ]
   end
 end
