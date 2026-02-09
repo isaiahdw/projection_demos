@@ -20,7 +20,7 @@ defmodule ProjectionDemos.Screens.Puzzle do
     )
 
     field(:tile_table, :id_table,
-      columns: [label: :string, pos: :integer, image_src: :string],
+      columns: [label: :string, pos: :integer, crop_x: :integer, crop_y: :integer],
       default: %{order: [], by_id: %{}}
     )
 
@@ -516,7 +516,16 @@ defmodule ProjectionDemos.Screens.Puzzle do
       Enum.reduce(order, %{}, fn id, acc ->
         tile_id = String.to_integer(id)
         pos = Enum.find_index(tiles, &(&1 == tile_id)) || 99
-        Map.put(acc, id, %{label: id, pos: pos, image_src: ""})
+        goal_pos = tile_id - 1
+        crop_x = rem(goal_pos, @size)
+        crop_y = div(goal_pos, @size)
+
+        Map.put(acc, id, %{
+          label: id,
+          pos: pos,
+          crop_x: crop_x,
+          crop_y: crop_y
+        })
       end)
 
     %{order: order, by_id: by_id}

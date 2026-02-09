@@ -1487,38 +1487,76 @@ fn set_tile_table_pos_default(g: &crate::PuzzleState) {
     g.set_tile_table_pos(slint::ModelRc::new(slint::VecModel::from(vec![])));
 }
 
-fn set_tile_table_image_src_from_parsed(
+fn set_tile_table_crop_x_from_parsed(
     g: &crate::PuzzleState,
     parsed: &IdTableParsed,
     path: &str,
 ) -> Result<(), String> {
     let raw_values = parsed
         .columns
-        .get("image_src")
+        .get("crop_x")
         .cloned()
-        .ok_or_else(|| format!("missing id_table column 'image_src'"))?;
+        .ok_or_else(|| format!("missing id_table column 'crop_x'"))?;
 if raw_values.len() != parsed.ids.len() {
     return Err(format!(
-        "inconsistent id_table column 'image_src' length: expected {}, got {}",
+        "inconsistent id_table column 'crop_x' length: expected {}, got {}",
         parsed.ids.len(),
         raw_values.len()
     ));
 }
-let values = parse_string_list(&Value::Array(raw_values), &format!("{path}/image_src"))?;
+let values = parse_integer_list(&Value::Array(raw_values), &format!("{path}/crop_x"))?;
 
-    let model = slint::VecModel::from(
-    values
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<slint::SharedString>>(),
-);
+    let values = values
+    .into_iter()
+    .map(|entry| {
+        i32::try_from(entry)
+            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
+    })
+    .collect::<Result<Vec<i32>, String>>()?;
+let model = slint::VecModel::from(values);
 
-    g.set_tile_table_image_src(slint::ModelRc::new(model));
+    g.set_tile_table_crop_x(slint::ModelRc::new(model));
     Ok(())
 }
 
-fn set_tile_table_image_src_default(g: &crate::PuzzleState) {
-    g.set_tile_table_image_src(slint::ModelRc::new(slint::VecModel::from(vec![])));
+fn set_tile_table_crop_x_default(g: &crate::PuzzleState) {
+    g.set_tile_table_crop_x(slint::ModelRc::new(slint::VecModel::from(vec![])));
+}
+
+fn set_tile_table_crop_y_from_parsed(
+    g: &crate::PuzzleState,
+    parsed: &IdTableParsed,
+    path: &str,
+) -> Result<(), String> {
+    let raw_values = parsed
+        .columns
+        .get("crop_y")
+        .cloned()
+        .ok_or_else(|| format!("missing id_table column 'crop_y'"))?;
+if raw_values.len() != parsed.ids.len() {
+    return Err(format!(
+        "inconsistent id_table column 'crop_y' length: expected {}, got {}",
+        parsed.ids.len(),
+        raw_values.len()
+    ));
+}
+let values = parse_integer_list(&Value::Array(raw_values), &format!("{path}/crop_y"))?;
+
+    let values = values
+    .into_iter()
+    .map(|entry| {
+        i32::try_from(entry)
+            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
+    })
+    .collect::<Result<Vec<i32>, String>>()?;
+let model = slint::VecModel::from(values);
+
+    g.set_tile_table_crop_y(slint::ModelRc::new(model));
+    Ok(())
+}
+
+fn set_tile_table_crop_y_default(g: &crate::PuzzleState) {
+    g.set_tile_table_crop_y(slint::ModelRc::new(slint::VecModel::from(vec![])));
 }
 
 fn apply_id_table_tile_table_from_vm(
@@ -1532,7 +1570,8 @@ fn apply_id_table_tile_table_from_vm(
     set_tile_table_ids_default(g);
     set_tile_table_label_default(g);
     set_tile_table_pos_default(g);
-    set_tile_table_image_src_default(g);
+    set_tile_table_crop_x_default(g);
+    set_tile_table_crop_y_default(g);
     Ok(())
 }
 
@@ -1545,7 +1584,8 @@ fn apply_id_table_tile_table_from_value(
     set_tile_table_ids_from_parsed(g, &parsed, path)?;
     set_tile_table_label_from_parsed(g, &parsed, path)?;
     set_tile_table_pos_from_parsed(g, &parsed, path)?;
-    set_tile_table_image_src_from_parsed(g, &parsed, path)?;
+    set_tile_table_crop_x_from_parsed(g, &parsed, path)?;
+    set_tile_table_crop_y_from_parsed(g, &parsed, path)?;
     Ok(())
 }
 

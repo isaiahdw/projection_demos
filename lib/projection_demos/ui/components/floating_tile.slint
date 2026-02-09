@@ -1,12 +1,14 @@
 export component FloatingTile inherits Rectangle {
     in property <string> label: "";
-    in property <string> image_src: "";
     in property <int> tile_pos: 0;
+    in property <int> crop_x: 0;
+    in property <int> crop_y: 0;
     in property <int> board_size: 4;
     in property <int> slide_ms: 140;
     in property <length> cell_size: 52px;
     in property <length> gap: 6px;
     in property <length> board_padding: 8px;
+    in property <int> sprite_tile_px: 320;
     in property <int> style_border_radius: 6;
     in property <int> style_border_width: 1;
     in property <int> style_font_size: 16;
@@ -21,7 +23,7 @@ export component FloatingTile inherits Rectangle {
     border-radius: style_border_radius * 1px;
     border-width: style_border_width * 1px;
     border-color: is_hint_from ? #8b6534 : (is_hint_to ? #2f6b8f : #3a3a5a);
-    background: is_hint_from ? #6a4b1f : (is_hint_to ? #214e69 : #232342);
+    background: #232342;
 
     animate x {
         duration: slide_ms * 1ms;
@@ -33,12 +35,38 @@ export component FloatingTile inherits Rectangle {
         easing: ease-out;
     }
 
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("../assets/slide_puzzle.png");
+        source-clip-x: root.crop_x * root.sprite_tile_px;
+        source-clip-y: root.crop_y * root.sprite_tile_px;
+        source-clip-width: root.sprite_tile_px;
+        source-clip-height: root.sprite_tile_px;
+        image-fit: fill;
+    }
+
     Text {
-        text: label;
+        x: 1px;
+        y: 1px;
+        width: parent.width;
+        height: parent.height;
+        text: root.label;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: #e8e8ff;
-        font-size: style_font_size * 1px;
-        font-weight: style_font_weight;
+        color: #000000aa;
+        font-size: (root.style_font_size * 2) * 1px;
+        font-weight: root.style_font_weight;
+    }
+
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: #f4f6ffcc;
+        font-size: (root.style_font_size * 2) * 1px;
+        font-weight: root.style_font_weight;
     }
 }

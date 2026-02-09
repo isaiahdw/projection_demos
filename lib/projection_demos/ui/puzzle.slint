@@ -12,7 +12,8 @@ export component PuzzleScreen inherits Screen {
     in property <int> action_button_height: 34;
     in property <[string]> tile_table_label;
     in property <[int]> tile_table_pos;
-    in property <[string]> tile_table_image_src;
+    in property <[int]> tile_table_crop_x;
+    in property <[int]> tile_table_crop_y;
     in property <int> tile_cell_board_padding: 10;
     in property <int> tile_cell_border_radius: 6;
     in property <int> tile_cell_border_width: 1;
@@ -49,6 +50,7 @@ export component PuzzleScreen inherits Screen {
     property <length> board_padding: tile_cell_board_padding * 1px;
     property <length> cell_size: tile_cell_size * 1px;
     property <length> cell_gap: tile_cell_gap * 1px;
+    property <length> board_extent: board_padding * 2 + cell_size * 4 + cell_gap * 3;
     property <int> slide_ms: Math.max(140, step_ms + 40);
 
     spacing: 10px;
@@ -145,66 +147,20 @@ export component PuzzleScreen inherits Screen {
         Rectangle {
             border-radius: 6px;
             background: #17172a;
+            width: root.board_extent;
+            height: root.board_extent;
+            clip: true;
 
-            VerticalLayout {
+            if won: Image {
+                width: parent.width;
+                height: parent.height;
+                source: @image-url("assets/slide_puzzle.png");
+                image-fit: fill;
+            }
+
+            if !won: VerticalLayout {
                 padding: root.board_padding;
                 spacing: root.cell_gap;
-                HorizontalLayout {
-                    spacing: root.cell_gap;
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "0";
-                        is_blank: tiles[0] == 0;
-                        is_hint_from: hint_from == 0;
-                        is_hint_to: hint_to == 0;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "1";
-                        is_blank: tiles[1] == 0;
-                        is_hint_from: hint_from == 1;
-                        is_hint_to: hint_to == 1;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "2";
-                        is_blank: tiles[2] == 0;
-                        is_hint_from: hint_from == 2;
-                        is_hint_to: hint_to == 2;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "3";
-                        is_blank: tiles[3] == 0;
-                        is_hint_from: hint_from == 3;
-                        is_hint_to: hint_to == 3;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                }
-
                 HorizontalLayout {
                     spacing: root.cell_gap;
                     TileCell {
@@ -375,9 +331,11 @@ export component PuzzleScreen inherits Screen {
             }
 
             for _tile[index] in root.tile_table_pos : FloatingTile {
+                visible: !won;
                 label: root.tile_table_label[index];
-                image_src: root.tile_table_image_src[index];
                 tile_pos: root.tile_table_pos[index];
+                crop_x: root.tile_table_crop_x[index];
+                crop_y: root.tile_table_crop_y[index];
                 is_hint_from: root.tile_table_pos[index] == root.hint_from;
                 is_hint_to: root.tile_table_pos[index] == root.hint_to;
                 board_size: 4;

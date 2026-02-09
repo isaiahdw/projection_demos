@@ -22,3 +22,9 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 projection_demos-*.tar
 
+# macOS Finder metadata
+.DS_Store
+
+# Built Slint UI host binaries (platform-specific, generated locally).
+/priv/ui_host/ui_host
+/priv/ui_host/ui_host.exe
