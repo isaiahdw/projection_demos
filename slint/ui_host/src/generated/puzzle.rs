@@ -7,6 +7,8 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
     let screen_vm = vm.pointer("/screen/vm").and_then(Value::as_object);
     let g = ui.global::<crate::PuzzleState>();
         set_auto_solving_from_vm(&g, screen_vm)?;
+        set_auto_step_token_from_vm(&g, screen_vm)?;
+        set_high_scores_from_vm(&g, screen_vm)?;
         set_hint_from_from_vm(&g, screen_vm)?;
         set_hint_text_from_vm(&g, screen_vm)?;
         set_hint_to_from_vm(&g, screen_vm)?;
@@ -14,6 +16,8 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
         set_running_from_vm(&g, screen_vm)?;
         set_seconds_from_vm(&g, screen_vm)?;
         set_size_from_vm(&g, screen_vm)?;
+        set_solver_mode_from_vm(&g, screen_vm)?;
+        set_solver_status_from_vm(&g, screen_vm)?;
         set_status_text_from_vm(&g, screen_vm)?;
         set_step_ms_from_vm(&g, screen_vm)?;
         set_tiles_from_vm(&g, screen_vm)?;
@@ -62,6 +66,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_auto_solving_from_value(&g, path, value)?;
                   }
 
+                  if field_path == "/auto_step_token" {
+                      set_auto_step_token_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/high_scores" {
+                      set_high_scores_from_value(&g, path, value)?;
+                  }
+
                   if field_path == "/hint_from" {
                       set_hint_from_from_value(&g, path, value)?;
                   }
@@ -88,6 +100,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/size" {
                       set_size_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_mode" {
+                      set_solver_mode_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/solver_status" {
+                      set_solver_status_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/status_text" {
@@ -204,6 +224,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_auto_solving_default(&g);
                   }
 
+                  if field_path == "/auto_step_token" {
+                      set_auto_step_token_default(&g);
+                  }
+
+                  if field_path == "/high_scores" {
+                      set_high_scores_default(&g);
+                  }
+
                   if field_path == "/hint_from" {
                       set_hint_from_default(&g);
                   }
@@ -230,6 +258,14 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/size" {
                       set_size_default(&g);
+                  }
+
+                  if field_path == "/solver_mode" {
+                      set_solver_mode_default(&g);
+                  }
+
+                  if field_path == "/solver_status" {
+                      set_solver_status_default(&g);
                   }
 
                   if field_path == "/status_text" {
@@ -365,6 +401,61 @@ fn set_auto_solving_from_value(g: &crate::PuzzleState, path: &str, value: &Value
 
 fn set_auto_solving_default(g: &crate::PuzzleState) {
     g.set_auto_solving(false);
+}
+
+fn set_auto_step_token_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("auto_step_token")) {
+        return set_auto_step_token_from_value(g, "/screen/vm/auto_step_token", value);
+    }
+
+    set_auto_step_token_default(g);
+    Ok(())
+}
+
+fn set_auto_step_token_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer(value, path)?;
+    let casted = i32::try_from(parsed)
+        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
+    g.set_auto_step_token(casted);
+    Ok(())
+
+}
+
+fn set_auto_step_token_default(g: &crate::PuzzleState) {
+    g.set_auto_step_token(i32::try_from(0i64).unwrap_or_default());
+}
+
+fn set_high_scores_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("high_scores")) {
+        return set_high_scores_from_value(g, "/screen/vm/high_scores", value);
+    }
+
+    set_high_scores_default(g);
+    Ok(())
+}
+
+fn set_high_scores_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string_list(value, path)?;
+    let model = slint::VecModel::from(
+    parsed
+        .into_iter()
+        .map(slint::SharedString::from)
+        .collect::<Vec<slint::SharedString>>(),
+);
+
+    g.set_high_scores(slint::ModelRc::new(model));
+    Ok(())
+
+}
+
+fn set_high_scores_default(g: &crate::PuzzleState) {
+    g.set_high_scores(slint::ModelRc::new(slint::VecModel::from(vec![])));
 }
 
 fn set_hint_from_from_vm(
@@ -535,7 +626,53 @@ fn set_size_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Res
 }
 
 fn set_size_default(g: &crate::PuzzleState) {
-    g.set_size(i32::try_from(5i64).unwrap_or_default());
+    g.set_size(i32::try_from(4i64).unwrap_or_default());
+}
+
+fn set_solver_mode_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_mode")) {
+        return set_solver_mode_from_value(g, "/screen/vm/solver_mode", value);
+    }
+
+    set_solver_mode_default(g);
+    Ok(())
+}
+
+fn set_solver_mode_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string(value, path)?;
+    g.set_solver_mode(parsed.into());
+    Ok(())
+
+}
+
+fn set_solver_mode_default(g: &crate::PuzzleState) {
+    g.set_solver_mode("auto".into());
+}
+
+fn set_solver_status_from_vm(
+    g: &crate::PuzzleState,
+    screen_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = screen_vm.and_then(|root| root.get("solver_status")) {
+        return set_solver_status_from_value(g, "/screen/vm/solver_status", value);
+    }
+
+    set_solver_status_default(g);
+    Ok(())
+}
+
+fn set_solver_status_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string(value, path)?;
+    g.set_solver_status(parsed.into());
+    Ok(())
+
+}
+
+fn set_solver_status_default(g: &crate::PuzzleState) {
+    g.set_solver_status("Solver: idle".into());
 }
 
 fn set_status_text_from_vm(
@@ -615,7 +752,7 @@ let model = slint::VecModel::from(values);
 }
 
 fn set_tiles_default(g: &crate::PuzzleState) {
-    g.set_tiles(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(1i64).unwrap_or_default(), i32::try_from(2i64).unwrap_or_default(), i32::try_from(3i64).unwrap_or_default(), i32::try_from(4i64).unwrap_or_default(), i32::try_from(5i64).unwrap_or_default(), i32::try_from(6i64).unwrap_or_default(), i32::try_from(7i64).unwrap_or_default(), i32::try_from(8i64).unwrap_or_default(), i32::try_from(9i64).unwrap_or_default(), i32::try_from(10i64).unwrap_or_default(), i32::try_from(11i64).unwrap_or_default(), i32::try_from(12i64).unwrap_or_default(), i32::try_from(13i64).unwrap_or_default(), i32::try_from(14i64).unwrap_or_default(), i32::try_from(15i64).unwrap_or_default(), i32::try_from(16i64).unwrap_or_default(), i32::try_from(17i64).unwrap_or_default(), i32::try_from(18i64).unwrap_or_default(), i32::try_from(19i64).unwrap_or_default(), i32::try_from(20i64).unwrap_or_default(), i32::try_from(21i64).unwrap_or_default(), i32::try_from(22i64).unwrap_or_default(), i32::try_from(23i64).unwrap_or_default(), i32::try_from(24i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
+    g.set_tiles(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(1i64).unwrap_or_default(), i32::try_from(2i64).unwrap_or_default(), i32::try_from(3i64).unwrap_or_default(), i32::try_from(4i64).unwrap_or_default(), i32::try_from(5i64).unwrap_or_default(), i32::try_from(6i64).unwrap_or_default(), i32::try_from(7i64).unwrap_or_default(), i32::try_from(8i64).unwrap_or_default(), i32::try_from(9i64).unwrap_or_default(), i32::try_from(10i64).unwrap_or_default(), i32::try_from(11i64).unwrap_or_default(), i32::try_from(12i64).unwrap_or_default(), i32::try_from(13i64).unwrap_or_default(), i32::try_from(14i64).unwrap_or_default(), i32::try_from(15i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
 }
 
 fn set_won_from_vm(

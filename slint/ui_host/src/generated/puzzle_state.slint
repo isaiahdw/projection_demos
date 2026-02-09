@@ -5,17 +5,21 @@ export global PuzzleState {
     in property <int> action_button_font_weight: 600;
     in property <int> action_button_height: 34;
     in property <bool> auto_solving: false;
+    in property <int> auto_step_token: 0;
     in property <int> floating_tile_border_radius: 6;
     in property <int> floating_tile_border_width: 1;
     in property <int> floating_tile_font_size: 16;
     in property <int> floating_tile_font_weight: 700;
+    in property <[string]> high_scores: [];
     in property <int> hint_from: 99;
     in property <string> hint_text: "";
     in property <int> hint_to: 99;
     in property <int> moves: 0;
     in property <bool> running: false;
     in property <int> seconds: 0;
-    in property <int> size: 5;
+    in property <int> size: 4;
+    in property <string> solver_mode: "auto";
+    in property <string> solver_status: "Solver: idle";
     in property <string> status_text: "Tap Shuffle to begin";
     in property <int> step_ms: 100;
     in property <int> tile_cell_board_padding: 8;
@@ -29,6 +33,6 @@ export global PuzzleState {
     in property <[string]> tile_table_label: [];
     in property <[int]> tile_table_pos: [];
     in property <[string]> tile_table_image_src: [];
-    in property <[int]> tiles: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 0];
+    in property <[int]> tiles: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
     in property <bool> won: false;
 }
