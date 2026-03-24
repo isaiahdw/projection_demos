@@ -7,6 +7,7 @@ export { HelloState } from "hello_state.slint";
 export { PuzzleState } from "puzzle_state.slint";
 export { ErrorState } from "error_state.slint";
 
+
 export component AppWindow inherits Window {
     in property <int> vm_rev: 0;
     in property <string> app_title: "Projection";
@@ -20,6 +21,8 @@ export component AppWindow inherits Window {
         app_title: root.app_title;
         show_back: root.nav_can_back;
         nav_back => { root.ui_intent("ui.back", ""); }
+        active_tab: root.active_screen;
+        navigate(route) => { root.navigate(route, "{}"); }
 
         ScreenHost {
             vm_rev: root.vm_rev;

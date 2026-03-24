@@ -2,8 +2,7 @@ defmodule ProjectionDemos.Puzzle.Engine.Backend.Slide16 do
   @moduledoc """
   Standalone 4x4 sliding-puzzle backend.
 
-  This backend searches directly on board states (no teacher/policy coupling)
-  and returns one legal next move.
+  This backend searches directly on board states and returns one legal next move.
   """
 
   alias ProjectionDemos.Puzzle.Board
@@ -584,7 +583,10 @@ defmodule ProjectionDemos.Puzzle.Engine.Backend.Slide16 do
   defp normalize_positive_int(_value, default), do: default
   defp normalize_boolean(value, _default) when is_boolean(value), do: value
   defp normalize_boolean(_value, default), do: default
-  defp normalize_optional_move({from, to}) when is_integer(from) and is_integer(to), do: {from, to}
+
+  defp normalize_optional_move({from, to}) when is_integer(from) and is_integer(to),
+    do: {from, to}
+
   defp normalize_optional_move(_), do: nil
 
   defp format_move({from, to}), do: "{#{from},#{to}}"

@@ -1,4 +1,5 @@
 import { Screen } from "screen.slint";
+import { Theme } from "theme.slint";
 
 export component ErrorScreen inherits Screen {
     in property <string> title: "Rendering Error";
@@ -16,13 +17,13 @@ export component ErrorScreen inherits Screen {
             width: 28px;
             height: 28px;
             border-radius: 14px;
-            background: #3a2020;
+            background: Theme.error-bg;
 
             Text {
                 text: "!";
                 font-size: 16px;
                 font-weight: 700;
-                color: #cc4444;
+                color: Theme.error-text;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
@@ -32,7 +33,7 @@ export component ErrorScreen inherits Screen {
             text: root.title;
             font-size: 16px;
             font-weight: 600;
-            color: #cc4444;
+            color: Theme.error-text;
             vertical-alignment: center;
         }
     }
@@ -40,7 +41,7 @@ export component ErrorScreen inherits Screen {
     // Message
     Rectangle {
         border-radius: 6px;
-        background: #232342;
+        background: Theme.bg-surface;
 
         VerticalLayout {
             padding: 12px;
@@ -49,7 +50,7 @@ export component ErrorScreen inherits Screen {
                 text: root.message;
                 wrap: word-wrap;
                 font-size: 13px;
-                color: #c0c0d0;
+                color: Theme.error-body;
             }
         }
     }
@@ -58,6 +59,6 @@ export component ErrorScreen inherits Screen {
     Text {
         text: "Module: " + root.screen_module;
         font-size: 11px;
-        color: #666688;
+        color: Theme.text-faint;
     }
 }

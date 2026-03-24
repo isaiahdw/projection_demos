@@ -3,8 +3,28 @@ defmodule ProjectionDemos.Puzzle.Board do
 
   @type action :: 0 | 1 | 2 | 3
 
+  alias ProjectionDemos.Puzzle.Solver
+
   @doc "Returns the solved tile configuration."
   def solved(size), do: Enum.to_list(1..(size * size - 1)) ++ [0]
+
+  @doc "Suggests the next tile to move. Returns `{:ok, tile_pos, tile_id}` or `:error`."
+  def hint(tiles, size) do
+    case Solver.next_step(tiles, size, %{backend: :slide16}) do
+      {:ok, {from, to}, _ctx, _status} ->
+        blank = blank_index(tiles)
+        tile_pos = if from == blank, do: to, else: from
+        {:ok, tile_pos, Enum.at(tiles, tile_pos)}
+
+      _ ->
+        with blank when not is_nil(blank) <- blank_index(tiles),
+             [tile_pos | _] <- neighbors(blank, size) do
+          {:ok, tile_pos, Enum.at(tiles, tile_pos)}
+        else
+          _ -> :error
+        end
+    end
+  end
 
   @doc "Returns true if tiles are in solved order."
   def solved?(tiles, size), do: tiles == solved(size)

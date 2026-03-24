@@ -4,15 +4,9 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
   alias ProjectionDemos.Puzzle.{Board, Solver}
 
   setup do
-    Solver.clear_policy_cache()
-
-    Application.put_env(:projection_demos, Solver,
-      backend: :teacher,
-      teacher_opts: [timeout_ms: 500, node_cap: 1_000_000, max_depth_cap: 80]
-    )
+    Application.put_env(:projection_demos, Solver, backend: :slide16)
 
     on_exit(fn ->
-      Solver.clear_policy_cache()
       Application.delete_env(:projection_demos, Solver)
     end)
 
@@ -37,39 +31,7 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
     assert status.plan.state == :executing
   end
 
-  test "missing policy returns policy_not_loaded" do
-    Application.put_env(:projection_demos, Solver,
-      backend: :policy_cnn,
-      policy_cnn_path: "priv/does_not_exist_policy.params"
-    )
-
-    Solver.clear_policy_cache()
-
-    tiles = Board.solved(4) |> Board.swap(15, 14)
-
-    assert {:error, :policy_not_loaded, _ctx, status} = Solver.next_step(tiles, 4, %{})
-    assert status.plan.state == :stuck
-  end
-
-  test "auto mode falls back to teacher when cnn is unavailable" do
-    Application.put_env(:projection_demos, Solver,
-      backend: :auto,
-      policy_cnn_path: "priv/does_not_exist_policy.params",
-      teacher_opts: [timeout_ms: 500, node_cap: 1_000_000, max_depth_cap: 80]
-    )
-
-    Solver.clear_policy_cache()
-    tiles = Board.solved(4) |> Board.swap(15, 14)
-
-    assert {:ok, move, _ctx, status} = Solver.next_step(tiles, 4, %{backend: :auto})
-    assert_legal_move(tiles, 4, move)
-    assert status.backend.name == :teacher
-    assert is_map(status.backend.meta)
-  end
-
   test "slide16 backend returns a legal move" do
-    Application.put_env(:projection_demos, Solver, backend: :slide16)
-
     tiles = Board.solved(4) |> Board.swap(15, 14)
 
     assert {:ok, move, _ctx, status} = Solver.next_step(tiles, 4, %{backend: :slide16})
@@ -79,8 +41,6 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
   end
 
   test "slide16 backend avoids immediate inverse of prior move" do
-    Application.put_env(:projection_demos, Solver, backend: :slide16)
-
     tiles = Board.solved(4) |> Board.swap(15, 14)
     ctx = %{backend: :slide16, last_move: {15, 14}}
 
@@ -90,8 +50,6 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
   end
 
   test "slide16 backend solves a deterministic 4x4 scramble" do
-    Application.put_env(:projection_demos, Solver, backend: :slide16)
-
     tiles = deterministic_scramble(4, 18)
     refute Board.solved?(tiles, 4)
 
@@ -121,7 +79,7 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
   end
 
   test "legacy ctx keys still allow a legal move" do
-    tiles = Board.solved(2) |> Board.swap(3, 2)
+    tiles = Board.solved(4) |> Board.swap(15, 14)
 
     ctx = %{
       phase: :final,
@@ -129,10 +87,10 @@ defmodule ProjectionDemos.Puzzle.SolverTest do
       col: 0,
       legacy_metric: List.duplicate(30, 15),
       steps: 0,
-      backend: :teacher
+      backend: :slide16
     }
 
-    assert {:ok, _move, _next_ctx, status} = Solver.next_step(tiles, 2, ctx)
+    assert {:ok, _move, _next_ctx, status} = Solver.next_step(tiles, 4, ctx)
     assert is_list(status.notes)
   end
 

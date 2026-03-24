@@ -1,3 +1,5 @@
+import { Theme } from "../theme.slint";
+
 export component ActionButton inherits Rectangle {
     in property <string> label: "";
     in property <bool> enabled: true;
@@ -9,13 +11,13 @@ export component ActionButton inherits Rectangle {
 
     height: style_height * 1px;
     border-radius: style_border_radius * 1px;
-    background: enabled ? (touch.has-hover ? #2a2a4a : #232342) : #1f1f32;
+    background: enabled ? (touch.has-hover ? Theme.bg-surface-hover : Theme.bg-surface) : Theme.bg-surface-disabled;
 
     Text {
         text: label;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: enabled ? #d8d8f0 : #7e7ea0;
+        color: enabled ? Theme.text-body : Theme.text-disabled;
         font-size: style_font_size * 1px;
         font-weight: style_font_weight;
     }

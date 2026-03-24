@@ -9,6 +9,7 @@ pub mod hello;
 #[rustfmt::skip]
 pub mod puzzle;
 
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ScreenId {
     #[default]
@@ -45,3 +46,12 @@ pub fn apply_patch(ui: &AppWindow, screen_id: ScreenId, ops: &[PatchOp], vm: &Va
         ScreenId::Puzzle => puzzle::apply_patch(ui, ops, vm),
     }
 }
+
+pub fn apply_app_render(_ui: &AppWindow, _vm: &Value) -> Result<(), String> {
+    Ok(())
+}
+
+pub fn apply_app_patch(_ui: &AppWindow, _ops: &[PatchOp], _vm: &Value) -> Result<(), String> {
+    Ok(())
+}
+

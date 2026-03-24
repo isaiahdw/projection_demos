@@ -17,84 +17,6 @@ export component ScreenHost inherits VerticalLayout {
 
     spacing: 0px;
 
-    HorizontalLayout {
-        height: 36px;
-        spacing: 4px;
-        padding-bottom: 12px;
-        Rectangle {
-            horizontal-stretch: 1;
-            height: 32px;
-            border-radius: 6px;
-            background: root.active_screen == Routes.hello ? #3a3a6a : (hello_touch.has-hover ? #2a2a4a : transparent);
-
-            Text {
-                text: "Hello";
-                font-size: 13px;
-                font-weight: root.active_screen == Routes.hello ? 600 : 400;
-                color: root.active_screen == Routes.hello ? #e0e0f0 : #8888bb;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-
-            hello_touch := TouchArea {
-                clicked => {
-                    if (root.active_screen != Routes.hello) {
-                        root.navigate(Routes.hello, "{}");
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            horizontal-stretch: 1;
-            height: 32px;
-            border-radius: 6px;
-            background: root.active_screen == Routes.counter ? #3a3a6a : (counter_touch.has-hover ? #2a2a4a : transparent);
-
-            Text {
-                text: "Counter";
-                font-size: 13px;
-                font-weight: root.active_screen == Routes.counter ? 600 : 400;
-                color: root.active_screen == Routes.counter ? #e0e0f0 : #8888bb;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-
-            counter_touch := TouchArea {
-                clicked => {
-                    if (root.active_screen != Routes.counter) {
-                        root.navigate(Routes.counter, "{}");
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            horizontal-stretch: 1;
-            height: 32px;
-            border-radius: 6px;
-            background: root.active_screen == Routes.puzzle ? #3a3a6a : (puzzle_touch.has-hover ? #2a2a4a : transparent);
-
-            Text {
-                text: "Puzzle";
-                font-size: 13px;
-                font-weight: root.active_screen == Routes.puzzle ? 600 : 400;
-                color: root.active_screen == Routes.puzzle ? #e0e0f0 : #8888bb;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-
-            puzzle_touch := TouchArea {
-                clicked => {
-                    if (root.active_screen != Routes.puzzle) {
-                        root.navigate(Routes.puzzle, "{}");
-                    }
-                }
-            }
-        }
-
-    }
-
     if root.active_screen == Routes.hello: HelloScreen {
             greeting: HelloState.greeting;
     }
@@ -109,30 +31,19 @@ export component ScreenHost inherits VerticalLayout {
             action_button_font_weight: PuzzleState.action_button_font_weight;
             action_button_height: PuzzleState.action_button_height;
             auto_solving: PuzzleState.auto_solving;
-            auto_step_token: PuzzleState.auto_step_token;
-            floating_tile_border_radius: PuzzleState.floating_tile_border_radius;
-            floating_tile_border_width: PuzzleState.floating_tile_border_width;
-            floating_tile_font_size: PuzzleState.floating_tile_font_size;
-            floating_tile_font_weight: PuzzleState.floating_tile_font_weight;
-            high_scores: PuzzleState.high_scores;
-            hint_from: PuzzleState.hint_from;
-            hint_text: PuzzleState.hint_text;
-            hint_to: PuzzleState.hint_to;
-            last_auto_step_ms: PuzzleState.last_auto_step_ms;
-            last_second_tick_ms: PuzzleState.last_second_tick_ms;
+            board_hint_from: PuzzleState.board_hint_from;
+            board_hint_to: PuzzleState.board_hint_to;
+            board_tile_crop_x: PuzzleState.board_tile_crop_x;
+            board_tile_crop_y: PuzzleState.board_tile_crop_y;
+            board_tile_labels: PuzzleState.board_tile_labels;
+            board_tiles: PuzzleState.board_tiles;
             moves: PuzzleState.moves;
-            recent_games_data: PuzzleState.recent_games_data;
             running: PuzzleState.running;
             seconds: PuzzleState.seconds;
-            solver_ctx_last_from: PuzzleState.solver_ctx_last_from;
-            solver_ctx_last_to: PuzzleState.solver_ctx_last_to;
-            solver_ctx_steps: PuzzleState.solver_ctx_steps;
-            solver_mode: PuzzleState.solver_mode;
-            solver_status: PuzzleState.solver_status;
-            solver_task_pending: PuzzleState.solver_task_pending;
-            solver_task_token: PuzzleState.solver_task_token;
-            status_text: PuzzleState.status_text;
-            step_ms: PuzzleState.step_ms;
+            sidebar_high_scores: PuzzleState.sidebar_high_scores;
+            sidebar_hint_text: PuzzleState.sidebar_hint_text;
+            sidebar_solver_status: PuzzleState.sidebar_solver_status;
+            sidebar_status_text: PuzzleState.sidebar_status_text;
             tile_cell_board_padding: PuzzleState.tile_cell_board_padding;
             tile_cell_border_radius: PuzzleState.tile_cell_border_radius;
             tile_cell_border_width: PuzzleState.tile_cell_border_width;
@@ -140,12 +51,6 @@ export component ScreenHost inherits VerticalLayout {
             tile_cell_font_weight: PuzzleState.tile_cell_font_weight;
             tile_cell_gap: PuzzleState.tile_cell_gap;
             tile_cell_size: PuzzleState.tile_cell_size;
-            tile_table_ids: PuzzleState.tile_table_ids;
-            tile_table_label: PuzzleState.tile_table_label;
-            tile_table_pos: PuzzleState.tile_table_pos;
-            tile_table_crop_x: PuzzleState.tile_table_crop_x;
-            tile_table_crop_y: PuzzleState.tile_table_crop_y;
-            tiles: PuzzleState.tiles;
             won: PuzzleState.won;
     }
 

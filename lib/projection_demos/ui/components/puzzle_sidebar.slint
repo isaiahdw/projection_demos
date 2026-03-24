@@ -1,0 +1,88 @@
+import { Theme } from "../theme.slint";
+
+export component PuzzleSidebar inherits Rectangle {
+    in property <string> status_text: "";
+    in property <string> solver_status: "";
+    in property <string> hint_text: "";
+    in property <[string]> high_scores;
+
+    // Passed from the parent screen (not part of the component schema)
+    in property <int> moves: 0;
+    in property <int> seconds: 0;
+    in property <bool> auto_solving: false;
+    in property <bool> running: false;
+    in property <bool> won: false;
+
+    border-radius: 6px;
+    background: Theme.bg-sidebar;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 4px;
+
+        Text {
+            text: "Status";
+            color: Theme.text-label;
+            font-size: 10px;
+        }
+
+        Text {
+            text: root.status_text;
+            color: Theme.text-body;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: root.solver_status;
+            color: Theme.text-accent;
+            font-size: 10px;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: root.hint_text == "" ? "Hint: -" : root.hint_text;
+            color: Theme.text-accent;
+            font-size: 10px;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: root.auto_solving ? "State: Auto-solving" : (root.running ? "State: Playing" : (root.won ? "State: Solved" : "State: Idle"));
+            color: Theme.text-dim;
+            font-size: 10px;
+        }
+
+        Text {
+            text: "Moves: " + root.moves + "  Time: " + root.seconds + "s";
+            color: Theme.text-dim;
+            font-size: 10px;
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Theme.border-divider;
+        }
+
+        Text {
+            text: "Top Scores (last 10 games)";
+            color: Theme.text-label;
+            font-size: 10px;
+        }
+
+        Text {
+            visible: root.high_scores.length == 0;
+            text: "No games yet";
+            color: Theme.text-dim;
+            font-size: 10px;
+        }
+
+        for score[index] in root.high_scores : Text {
+            text: score;
+            color: index == 0 ? Theme.medal-gold : (index == 1 ? Theme.medal-silver : (index == 2 ? Theme.medal-bronze : Theme.text-score));
+            font-size: 10px;
+            font-weight: index < 3 ? 600 : 400;
+            wrap: word-wrap;
+        }
+    }
+}

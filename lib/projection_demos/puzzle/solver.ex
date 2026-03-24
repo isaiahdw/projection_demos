@@ -17,10 +17,6 @@ defmodule ProjectionDemos.Puzzle.Solver do
   @spec strategy_label() :: String.t()
   def strategy_label, do: Runtime.strategy_label()
 
-  @doc "Clears cached backend state (e.g. cached CNN params)."
-  @spec clear_policy_cache() :: :ok
-  def clear_policy_cache, do: Runtime.clear_policy_cache()
-
   @doc """
   Computes one solver move.
 

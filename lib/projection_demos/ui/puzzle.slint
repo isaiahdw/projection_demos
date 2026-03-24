@@ -1,19 +1,23 @@
 import { Screen } from "screen.slint";
+import { Theme } from "theme.slint";
 import { ActionButton } from "components/action_button.slint";
-import { TileCell } from "components/tile_cell.slint";
-import { FloatingTile } from "components/floating_tile.slint";
+import { PuzzleBoard } from "components/puzzle_board.slint";
+import { PuzzleSidebar } from "components/puzzle_sidebar.slint";
 
 export component PuzzleScreen inherits Screen {
-    in property <[int]> tiles;
-    in property <[string]> tile_table_ids;
+    // Board component bindings (from PuzzleBoard live component)
+    in property <[int]> board_tiles;
+    in property <[string]> board_tile_labels;
+    in property <[int]> board_tile_crop_x;
+    in property <[int]> board_tile_crop_y;
+    in property <int> board_hint_from: 99;
+    in property <int> board_hint_to: 99;
+
+    // Style component bindings
     in property <int> action_button_border_radius: 6;
     in property <int> action_button_font_size: 12;
     in property <int> action_button_font_weight: 600;
     in property <int> action_button_height: 34;
-    in property <[string]> tile_table_label;
-    in property <[int]> tile_table_pos;
-    in property <[int]> tile_table_crop_x;
-    in property <[int]> tile_table_crop_y;
     in property <int> tile_cell_board_padding: 10;
     in property <int> tile_cell_border_radius: 6;
     in property <int> tile_cell_border_width: 1;
@@ -21,41 +25,28 @@ export component PuzzleScreen inherits Screen {
     in property <int> tile_cell_font_weight: 700;
     in property <int> tile_cell_gap: 8;
     in property <int> tile_cell_size: 64;
-    in property <int> floating_tile_border_radius: 6;
-    in property <int> floating_tile_border_width: 1;
-    in property <int> floating_tile_font_size: 18;
-    in property <int> floating_tile_font_weight: 700;
+
+    // Sidebar component bindings (from PuzzleSidebar live component)
+    in property <string> sidebar_status_text: "";
+    in property <string> sidebar_solver_status: "Solver: idle";
+    in property <string> sidebar_hint_text: "";
+    in property <[string]> sidebar_high_scores;
+
+    // Game state (direct screen fields)
     in property <int> moves: 0;
     in property <int> seconds: 0;
     in property <bool> running: false;
     in property <bool> won: false;
     in property <bool> auto_solving: false;
-    in property <int> auto_step_token: 0;
-    in property <int> last_auto_step_ms: -1;
-    in property <int> last_second_tick_ms: 0;
-    in property <int> step_ms: 100;
-    in property <string> solver_mode: "auto";
-    in property <string> status_text: "Tap Shuffle to begin";
-    in property <string> solver_status: "Solver: idle";
-    in property <bool> solver_task_pending: false;
-    in property <int> solver_task_token: 0;
-    in property <int> solver_ctx_last_from: -1;
-    in property <int> solver_ctx_last_to: -1;
-    in property <int> solver_ctx_steps: 0;
-    in property <[string]> high_scores;
-    in property <[string]> recent_games_data;
-    in property <string> hint_text: "";
-    in property <int> hint_from: 99;
-    in property <int> hint_to: 99;
-    property <length> board_padding: tile_cell_board_padding * 1px;
-    property <length> cell_size: tile_cell_size * 1px;
-    property <length> cell_gap: tile_cell_gap * 1px;
-    property <length> board_extent: board_padding * 2 + cell_size * 4 + cell_gap * 3;
-    property <int> slide_ms: Math.max(140, step_ms + 40);
+
+    // Layout
+    property <length> board_extent: ((root.width - 10px) * 2) / 3;
+    property <length> sidebar_width: (root.width - 10px) / 3;
 
     spacing: 10px;
     padding: 8px;
 
+    // Button bar
     HorizontalLayout {
         spacing: 8px;
 
@@ -97,334 +88,42 @@ export component PuzzleScreen inherits Screen {
         }
     }
 
-    HorizontalLayout {
-        spacing: 8px;
-
-        ActionButton {
-            horizontal-stretch: 1;
-            label: solver_mode == "auto" ? "Mode: Auto" : "Auto";
-            style_height: root.action_button_height;
-            style_border_radius: root.action_button_border_radius;
-            style_font_size: root.action_button_font_size;
-            style_font_weight: root.action_button_font_weight;
-            pressed => { root.intent("puzzle.set_solver", "auto"); }
-        }
-
-        ActionButton {
-            horizontal-stretch: 1;
-            label: solver_mode == "policy_cnn" ? "Mode: Model" : "Model";
-            style_height: root.action_button_height;
-            style_border_radius: root.action_button_border_radius;
-            style_font_size: root.action_button_font_size;
-            style_font_weight: root.action_button_font_weight;
-            pressed => { root.intent("puzzle.set_solver", "policy_cnn"); }
-        }
-
-        ActionButton {
-            horizontal-stretch: 1;
-            label: solver_mode == "slide16" ? "Mode: Simple" : "Simple";
-            style_height: root.action_button_height;
-            style_border_radius: root.action_button_border_radius;
-            style_font_size: root.action_button_font_size;
-            style_font_weight: root.action_button_font_weight;
-            pressed => { root.intent("puzzle.set_solver", "slide16"); }
-        }
-
-        ActionButton {
-            horizontal-stretch: 1;
-            label: solver_mode == "teacher" ? "Mode: Teacher" : "Teacher";
-            style_height: root.action_button_height;
-            style_border_radius: root.action_button_border_radius;
-            style_font_size: root.action_button_font_size;
-            style_font_weight: root.action_button_font_weight;
-            pressed => { root.intent("puzzle.set_solver", "teacher"); }
-        }
-    }
-
+    // Board + Sidebar
     HorizontalLayout {
         spacing: 10px;
 
-        Rectangle {
-            border-radius: 6px;
-            background: #17172a;
+        PuzzleBoard {
             width: root.board_extent;
             height: root.board_extent;
-            clip: true;
-
-            if won: Image {
-                width: parent.width;
-                height: parent.height;
-                source: @image-url("assets/slide_puzzle.png");
-                image-fit: fill;
-            }
-
-            if !won: VerticalLayout {
-                padding: root.board_padding;
-                spacing: root.cell_gap;
-                HorizontalLayout {
-                    spacing: root.cell_gap;
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "4";
-                        is_blank: tiles[4] == 0;
-                        is_hint_from: hint_from == 4;
-                        is_hint_to: hint_to == 4;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "5";
-                        is_blank: tiles[5] == 0;
-                        is_hint_from: hint_from == 5;
-                        is_hint_to: hint_to == 5;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "6";
-                        is_blank: tiles[6] == 0;
-                        is_hint_from: hint_from == 6;
-                        is_hint_to: hint_to == 6;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "7";
-                        is_blank: tiles[7] == 0;
-                        is_hint_from: hint_from == 7;
-                        is_hint_to: hint_to == 7;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                }
-
-                HorizontalLayout {
-                    spacing: root.cell_gap;
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "8";
-                        is_blank: tiles[8] == 0;
-                        is_hint_from: hint_from == 8;
-                        is_hint_to: hint_to == 8;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "9";
-                        is_blank: tiles[9] == 0;
-                        is_hint_from: hint_from == 9;
-                        is_hint_to: hint_to == 9;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "10";
-                        is_blank: tiles[10] == 0;
-                        is_hint_from: hint_from == 10;
-                        is_hint_to: hint_to == 10;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "11";
-                        is_blank: tiles[11] == 0;
-                        is_hint_from: hint_from == 11;
-                        is_hint_to: hint_to == 11;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                }
-
-                HorizontalLayout {
-                    spacing: root.cell_gap;
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "12";
-                        is_blank: tiles[12] == 0;
-                        is_hint_from: hint_from == 12;
-                        is_hint_to: hint_to == 12;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "13";
-                        is_blank: tiles[13] == 0;
-                        is_hint_from: hint_from == 13;
-                        is_hint_to: hint_to == 13;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "14";
-                        is_blank: tiles[14] == 0;
-                        is_hint_from: hint_from == 14;
-                        is_hint_to: hint_to == 14;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                    TileCell {
-                        label: "";
-                        style_size: root.tile_cell_size;
-                        style_border_radius: root.tile_cell_border_radius;
-                        style_border_width: root.tile_cell_border_width;
-                        style_font_size: root.tile_cell_font_size;
-                        style_font_weight: root.tile_cell_font_weight;
-                        tap_index: "15";
-                        is_blank: tiles[15] == 0;
-                        is_hint_from: hint_from == 15;
-                        is_hint_to: hint_to == 15;
-                        tapped(index) => { root.intent("puzzle.tap", index); }
-                    }
-                }
-            }
-
-            for _tile[index] in root.tile_table_pos : FloatingTile {
-                visible: !won;
-                label: root.tile_table_label[index];
-                tile_pos: root.tile_table_pos[index];
-                crop_x: root.tile_table_crop_x[index];
-                crop_y: root.tile_table_crop_y[index];
-                is_hint_from: root.tile_table_pos[index] == root.hint_from;
-                is_hint_to: root.tile_table_pos[index] == root.hint_to;
-                board_size: 4;
-                slide_ms: root.slide_ms;
-                cell_size: root.cell_size;
-                gap: root.cell_gap;
-                board_padding: root.board_padding;
-                style_border_radius: root.floating_tile_border_radius;
-                style_border_width: root.floating_tile_border_width;
-                style_font_size: root.floating_tile_font_size;
-                style_font_weight: root.floating_tile_font_weight;
-            }
+            tiles: root.board_tiles;
+            tile_labels: root.board_tile_labels;
+            tile_crop_x: root.board_tile_crop_x;
+            tile_crop_y: root.board_tile_crop_y;
+            hint_from: root.board_hint_from;
+            hint_to: root.board_hint_to;
+            won: root.won;
+            cell_padding: root.tile_cell_board_padding;
+            cell_gap: root.tile_cell_gap;
+            cell_border_radius: root.tile_cell_border_radius;
+            cell_border_width: root.tile_cell_border_width;
+            cell_font_size: root.tile_cell_font_size;
+            cell_font_weight: root.tile_cell_font_weight;
+            tile_tapped(index) => { root.intent("puzzle.tap", index); }
         }
 
-        Rectangle {
+        PuzzleSidebar {
             horizontal-stretch: 0;
-            width: 210px;
-            border-radius: 6px;
-            background: #1c1c33;
-
-            VerticalLayout {
-                padding: 8px;
-                spacing: 4px;
-
-                Text {
-                    text: "Status";
-                    color: #b6b6d8;
-                    font-size: 10px;
-                }
-
-                Text {
-                    text: status_text;
-                    color: #d8d8f0;
-                    font-size: 11px;
-                    wrap: word-wrap;
-                }
-
-                Text {
-                    text: solver_status;
-                    color: #9ec8ff;
-                    font-size: 10px;
-                    wrap: word-wrap;
-                }
-
-                Text {
-                    text: hint_text == "" ? "Hint: -" : hint_text;
-                    color: #9ec8ff;
-                    font-size: 10px;
-                    wrap: word-wrap;
-                }
-
-                Text {
-                    text: auto_solving ? "State: Auto-solving" : (running ? "State: Playing" : (won ? "State: Solved" : "State: Idle"));
-                    color: #8a8ab0;
-                    font-size: 10px;
-                }
-
-                Text {
-                    text: "Moves: " + moves + "  Time: " + seconds + "s";
-                    color: #8a8ab0;
-                    font-size: 10px;
-                }
-
-                Rectangle {
-                    height: 1px;
-                    background: #2b2b45;
-                }
-
-                Text {
-                    text: "Top Scores (last 10 games)";
-                    color: #b6b6d8;
-                    font-size: 10px;
-                }
-
-                Text {
-                    visible: root.high_scores.length == 0;
-                    text: "No games yet";
-                    color: #8a8ab0;
-                    font-size: 10px;
-                }
-
-                for score[index] in root.high_scores : Text {
-                    text: score;
-                    color: index == 0 ? #ffd700 : (index == 1 ? #c0c0c0 : (index == 2 ? #cd7f32 : #c8c8e8));
-                    font-size: 10px;
-                    font-weight: index < 3 ? 600 : 400;
-                    wrap: word-wrap;
-                }
-            }
+            width: root.sidebar_width;
+            height: root.board_extent;
+            status_text: root.sidebar_status_text;
+            solver_status: root.sidebar_solver_status;
+            hint_text: root.sidebar_hint_text;
+            high_scores: root.sidebar_high_scores;
+            moves: root.moves;
+            seconds: root.seconds;
+            auto_solving: root.auto_solving;
+            running: root.running;
+            won: root.won;
         }
     }
 }

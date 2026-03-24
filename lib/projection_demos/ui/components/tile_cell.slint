@@ -1,40 +1,87 @@
+import { Theme } from "../theme.slint";
+
 export component TileCell inherits Rectangle {
     in property <string> label: "";
-    in property <string> tap_index: "";
-    in property <bool> is_blank: false;
-    in property <bool> is_hint_from: false;
-    in property <bool> is_hint_to: false;
-    in property <int> style_size: 52;
+    in property <int> tile_value: 0;
+    in property <int> tile_index: -1;
+    in property <int> hint_from: 99;
+    in property <int> hint_to: 99;
+    in property <int> crop_x: 0;
+    in property <int> crop_y: 0;
+    in property <int> sprite_tile_px: 320;
+    in property <length> style_size: 52px;
     in property <int> style_border_radius: 6;
     in property <int> style_border_width: 1;
     in property <int> style_font_size: 16;
     in property <int> style_font_weight: 700;
     callback tapped(index: string);
 
-    width: style_size * 1px;
-    height: style_size * 1px;
+    // Derived — the tile computes its own display state
+    property <bool> is_blank: tile_value == 0;
+    property <bool> is_hint_from: hint_from == tile_index;
+    property <bool> is_hint_to: hint_to == tile_index;
+
+    width: style_size;
+    height: style_size;
     border-radius: style_border_radius * 1px;
     border-width: (is_blank && !is_hint_to) ? 0px : style_border_width * 1px;
     border-color: is_hint_from
-        ? #8b6534
-        : (is_hint_to ? #2f6b8f : (is_blank ? transparent : #3a3a5a));
+        ? transparent
+        : (is_hint_to ? Theme.hint-to-border : (is_blank ? transparent : Theme.border-default));
     background: is_hint_from
-        ? #6a4b1f
-        : (is_hint_to ? #214e69 : (is_blank ? #18182a : (touch.has-hover ? #2a2a4a : #232342)));
+        ? transparent
+        : (is_hint_to ? Theme.hint-to-bg : (is_blank ? Theme.bg-blank : Theme.bg-surface));
+    clip: true;
 
-    Text {
-        text: is_blank ? "" : label;
+    if !root.is_blank: Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("../assets/slide_puzzle.png");
+        source-clip-x: root.crop_x * root.sprite_tile_px;
+        source-clip-y: root.crop_y * root.sprite_tile_px;
+        source-clip-width: root.sprite_tile_px;
+        source-clip-height: root.sprite_tile_px;
+        image-fit: fill;
+    }
+
+    if !root.is_blank: Text {
+        x: 1px;
+        y: 1px;
+        width: parent.width;
+        height: parent.height;
+        text: root.label;
         horizontal-alignment: center;
         vertical-alignment: center;
-        color: #e8e8ff;
-        font-size: style_font_size * 1px;
-        font-weight: style_font_weight;
+        color: Theme.tile-shadow;
+        font-size: root.style_font_size * 1px;
+        font-weight: root.style_font_weight;
+    }
+
+    if !root.is_blank: Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: Theme.tile-label;
+        font-size: root.style_font_size * 1px;
+        font-weight: root.style_font_weight;
+    }
+
+    // Green border overlay when this tile is the hint
+    if root.is_hint_from && !root.is_blank: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: root.style_border_radius * 1px;
+        border-width: 3px;
+        border-color: Theme.hint-from-border;
+        background: transparent;
     }
 
     touch := TouchArea {
         clicked => {
             if (!root.is_blank) {
-                root.tapped(root.tap_index);
+                root.tapped("\{root.tile_index}");
             }
         }
     }

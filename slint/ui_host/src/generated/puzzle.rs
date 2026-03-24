@@ -7,27 +7,9 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
     let screen_vm = vm.pointer("/screen/vm").and_then(Value::as_object);
     let g = ui.global::<crate::PuzzleState>();
         set_auto_solving_from_vm(&g, screen_vm)?;
-        set_auto_step_token_from_vm(&g, screen_vm)?;
-        set_high_scores_from_vm(&g, screen_vm)?;
-        set_hint_from_from_vm(&g, screen_vm)?;
-        set_hint_text_from_vm(&g, screen_vm)?;
-        set_hint_to_from_vm(&g, screen_vm)?;
-        set_last_auto_step_ms_from_vm(&g, screen_vm)?;
-        set_last_second_tick_ms_from_vm(&g, screen_vm)?;
         set_moves_from_vm(&g, screen_vm)?;
-        set_recent_games_data_from_vm(&g, screen_vm)?;
         set_running_from_vm(&g, screen_vm)?;
         set_seconds_from_vm(&g, screen_vm)?;
-        set_solver_ctx_last_from_from_vm(&g, screen_vm)?;
-        set_solver_ctx_last_to_from_vm(&g, screen_vm)?;
-        set_solver_ctx_steps_from_vm(&g, screen_vm)?;
-        set_solver_mode_from_vm(&g, screen_vm)?;
-        set_solver_status_from_vm(&g, screen_vm)?;
-        set_solver_task_pending_from_vm(&g, screen_vm)?;
-        set_solver_task_token_from_vm(&g, screen_vm)?;
-        set_status_text_from_vm(&g, screen_vm)?;
-        set_step_ms_from_vm(&g, screen_vm)?;
-        set_tiles_from_vm(&g, screen_vm)?;
         set_won_from_vm(&g, screen_vm)?;
         let component_action_button = screen_vm
             .and_then(|root| root.get("action_button"))
@@ -37,13 +19,23 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
         set_action_button_font_weight_from_component(&g, component_action_button)?;
         set_action_button_height_from_component(&g, component_action_button)?;
 
-        let component_floating_tile = screen_vm
-            .and_then(|root| root.get("floating_tile"))
+        let component_board = screen_vm
+            .and_then(|root| root.get("board"))
             .and_then(Value::as_object);
-        set_floating_tile_border_radius_from_component(&g, component_floating_tile)?;
-        set_floating_tile_border_width_from_component(&g, component_floating_tile)?;
-        set_floating_tile_font_size_from_component(&g, component_floating_tile)?;
-        set_floating_tile_font_weight_from_component(&g, component_floating_tile)?;
+        set_board_hint_from_from_component(&g, component_board)?;
+        set_board_hint_to_from_component(&g, component_board)?;
+        set_board_tile_crop_x_from_component(&g, component_board)?;
+        set_board_tile_crop_y_from_component(&g, component_board)?;
+        set_board_tile_labels_from_component(&g, component_board)?;
+        set_board_tiles_from_component(&g, component_board)?;
+
+        let component_sidebar = screen_vm
+            .and_then(|root| root.get("sidebar"))
+            .and_then(Value::as_object);
+        set_sidebar_high_scores_from_component(&g, component_sidebar)?;
+        set_sidebar_hint_text_from_component(&g, component_sidebar)?;
+        set_sidebar_solver_status_from_component(&g, component_sidebar)?;
+        set_sidebar_status_text_from_component(&g, component_sidebar)?;
 
         let component_tile_cell = screen_vm
             .and_then(|root| root.get("tile_cell"))
@@ -56,13 +48,11 @@ pub fn apply_render(ui: &AppWindow, vm: &Value) -> Result<(), String> {
         set_tile_cell_gap_from_component(&g, component_tile_cell)?;
         set_tile_cell_size_from_component(&g, component_tile_cell)?;
 
-        apply_id_table_tile_table_from_vm(&g, screen_vm)?;
     bump_vm_rev(ui);
     Ok(())
 }
 
-pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), String> {
-    let screen_vm = vm.pointer("/screen/vm").and_then(Value::as_object);
+pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], _vm: &Value) -> Result<(), String> {
 
     let g = ui.global::<crate::PuzzleState>();
     for op in ops {
@@ -73,40 +63,8 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_auto_solving_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/auto_step_token" {
-                      set_auto_step_token_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/high_scores" {
-                      set_high_scores_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/hint_from" {
-                      set_hint_from_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/hint_text" {
-                      set_hint_text_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/hint_to" {
-                      set_hint_to_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/last_auto_step_ms" {
-                      set_last_auto_step_ms_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/last_second_tick_ms" {
-                      set_last_second_tick_ms_from_value(&g, path, value)?;
-                  }
-
                   if field_path == "/moves" {
                       set_moves_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/recent_games_data" {
-                      set_recent_games_data_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/running" {
@@ -115,46 +73,6 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/seconds" {
                       set_seconds_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_ctx_last_from" {
-                      set_solver_ctx_last_from_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_ctx_last_to" {
-                      set_solver_ctx_last_to_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_ctx_steps" {
-                      set_solver_ctx_steps_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_mode" {
-                      set_solver_mode_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_status" {
-                      set_solver_status_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_task_pending" {
-                      set_solver_task_pending_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/solver_task_token" {
-                      set_solver_task_token_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/status_text" {
-                      set_status_text_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/step_ms" {
-                      set_step_ms_from_value(&g, path, value)?;
-                  }
-
-                  if field_path == "/tiles" {
-                      set_tiles_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/won" {
@@ -177,20 +95,44 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_action_button_height_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/floating_tile/border_radius" {
-                      set_floating_tile_border_radius_from_value(&g, path, value)?;
+                  if field_path == "/board/hint_from" {
+                      set_board_hint_from_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/floating_tile/border_width" {
-                      set_floating_tile_border_width_from_value(&g, path, value)?;
+                  if field_path == "/board/hint_to" {
+                      set_board_hint_to_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/floating_tile/font_size" {
-                      set_floating_tile_font_size_from_value(&g, path, value)?;
+                  if field_path == "/board/tile_crop_x" {
+                      set_board_tile_crop_x_from_value(&g, path, value)?;
                   }
 
-                  if field_path == "/floating_tile/font_weight" {
-                      set_floating_tile_font_weight_from_value(&g, path, value)?;
+                  if field_path == "/board/tile_crop_y" {
+                      set_board_tile_crop_y_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/board/tile_labels" {
+                      set_board_tile_labels_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/board/tiles" {
+                      set_board_tiles_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/sidebar/high_scores" {
+                      set_sidebar_high_scores_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/sidebar/hint_text" {
+                      set_sidebar_hint_text_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/sidebar/solver_status" {
+                      set_sidebar_solver_status_from_value(&g, path, value)?;
+                  }
+
+                  if field_path == "/sidebar/status_text" {
+                      set_sidebar_status_text_from_value(&g, path, value)?;
                   }
 
                   if field_path == "/tile_cell/board_padding" {
@@ -229,12 +171,22 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_action_button_height_from_component(&g, component_action_button)?;
                   }
 
-                  if field_path == "/floating_tile" {
-                      let component_floating_tile = value.as_object();
-                      set_floating_tile_border_radius_from_component(&g, component_floating_tile)?;
-                      set_floating_tile_border_width_from_component(&g, component_floating_tile)?;
-                      set_floating_tile_font_size_from_component(&g, component_floating_tile)?;
-                      set_floating_tile_font_weight_from_component(&g, component_floating_tile)?;
+                  if field_path == "/board" {
+                      let component_board = value.as_object();
+                      set_board_hint_from_from_component(&g, component_board)?;
+                      set_board_hint_to_from_component(&g, component_board)?;
+                      set_board_tile_crop_x_from_component(&g, component_board)?;
+                      set_board_tile_crop_y_from_component(&g, component_board)?;
+                      set_board_tile_labels_from_component(&g, component_board)?;
+                      set_board_tiles_from_component(&g, component_board)?;
+                  }
+
+                  if field_path == "/sidebar" {
+                      let component_sidebar = value.as_object();
+                      set_sidebar_high_scores_from_component(&g, component_sidebar)?;
+                      set_sidebar_hint_text_from_component(&g, component_sidebar)?;
+                      set_sidebar_solver_status_from_component(&g, component_sidebar)?;
+                      set_sidebar_status_text_from_component(&g, component_sidebar)?;
                   }
 
                   if field_path == "/tile_cell" {
@@ -248,10 +200,6 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_tile_cell_size_from_component(&g, component_tile_cell)?;
                   }
 
-                  if field_path == "/tile_table" || field_path.starts_with("/tile_table/") {
-                      apply_id_table_tile_table_from_vm(&g, screen_vm)?;
-                  }
-
             }
             PatchOp::Remove { path } => {
                 let field_path = path.strip_prefix("/screen/vm").unwrap_or(path);
@@ -259,40 +207,8 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_auto_solving_default(&g);
                   }
 
-                  if field_path == "/auto_step_token" {
-                      set_auto_step_token_default(&g);
-                  }
-
-                  if field_path == "/high_scores" {
-                      set_high_scores_default(&g);
-                  }
-
-                  if field_path == "/hint_from" {
-                      set_hint_from_default(&g);
-                  }
-
-                  if field_path == "/hint_text" {
-                      set_hint_text_default(&g);
-                  }
-
-                  if field_path == "/hint_to" {
-                      set_hint_to_default(&g);
-                  }
-
-                  if field_path == "/last_auto_step_ms" {
-                      set_last_auto_step_ms_default(&g);
-                  }
-
-                  if field_path == "/last_second_tick_ms" {
-                      set_last_second_tick_ms_default(&g);
-                  }
-
                   if field_path == "/moves" {
                       set_moves_default(&g);
-                  }
-
-                  if field_path == "/recent_games_data" {
-                      set_recent_games_data_default(&g);
                   }
 
                   if field_path == "/running" {
@@ -301,46 +217,6 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
 
                   if field_path == "/seconds" {
                       set_seconds_default(&g);
-                  }
-
-                  if field_path == "/solver_ctx_last_from" {
-                      set_solver_ctx_last_from_default(&g);
-                  }
-
-                  if field_path == "/solver_ctx_last_to" {
-                      set_solver_ctx_last_to_default(&g);
-                  }
-
-                  if field_path == "/solver_ctx_steps" {
-                      set_solver_ctx_steps_default(&g);
-                  }
-
-                  if field_path == "/solver_mode" {
-                      set_solver_mode_default(&g);
-                  }
-
-                  if field_path == "/solver_status" {
-                      set_solver_status_default(&g);
-                  }
-
-                  if field_path == "/solver_task_pending" {
-                      set_solver_task_pending_default(&g);
-                  }
-
-                  if field_path == "/solver_task_token" {
-                      set_solver_task_token_default(&g);
-                  }
-
-                  if field_path == "/status_text" {
-                      set_status_text_default(&g);
-                  }
-
-                  if field_path == "/step_ms" {
-                      set_step_ms_default(&g);
-                  }
-
-                  if field_path == "/tiles" {
-                      set_tiles_default(&g);
                   }
 
                   if field_path == "/won" {
@@ -363,20 +239,44 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_action_button_height_default(&g);
                   }
 
-                  if field_path == "/floating_tile/border_radius" {
-                      set_floating_tile_border_radius_default(&g);
+                  if field_path == "/board/hint_from" {
+                      set_board_hint_from_default(&g);
                   }
 
-                  if field_path == "/floating_tile/border_width" {
-                      set_floating_tile_border_width_default(&g);
+                  if field_path == "/board/hint_to" {
+                      set_board_hint_to_default(&g);
                   }
 
-                  if field_path == "/floating_tile/font_size" {
-                      set_floating_tile_font_size_default(&g);
+                  if field_path == "/board/tile_crop_x" {
+                      set_board_tile_crop_x_default(&g);
                   }
 
-                  if field_path == "/floating_tile/font_weight" {
-                      set_floating_tile_font_weight_default(&g);
+                  if field_path == "/board/tile_crop_y" {
+                      set_board_tile_crop_y_default(&g);
+                  }
+
+                  if field_path == "/board/tile_labels" {
+                      set_board_tile_labels_default(&g);
+                  }
+
+                  if field_path == "/board/tiles" {
+                      set_board_tiles_default(&g);
+                  }
+
+                  if field_path == "/sidebar/high_scores" {
+                      set_sidebar_high_scores_default(&g);
+                  }
+
+                  if field_path == "/sidebar/hint_text" {
+                      set_sidebar_hint_text_default(&g);
+                  }
+
+                  if field_path == "/sidebar/solver_status" {
+                      set_sidebar_solver_status_default(&g);
+                  }
+
+                  if field_path == "/sidebar/status_text" {
+                      set_sidebar_status_text_default(&g);
                   }
 
                   if field_path == "/tile_cell/board_padding" {
@@ -414,11 +314,20 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_action_button_height_default(&g);
                   }
 
-                  if field_path == "/floating_tile" {
-                      set_floating_tile_border_radius_default(&g);
-                      set_floating_tile_border_width_default(&g);
-                      set_floating_tile_font_size_default(&g);
-                      set_floating_tile_font_weight_default(&g);
+                  if field_path == "/board" {
+                      set_board_hint_from_default(&g);
+                      set_board_hint_to_default(&g);
+                      set_board_tile_crop_x_default(&g);
+                      set_board_tile_crop_y_default(&g);
+                      set_board_tile_labels_default(&g);
+                      set_board_tiles_default(&g);
+                  }
+
+                  if field_path == "/sidebar" {
+                      set_sidebar_high_scores_default(&g);
+                      set_sidebar_hint_text_default(&g);
+                      set_sidebar_solver_status_default(&g);
+                      set_sidebar_status_text_default(&g);
                   }
 
                   if field_path == "/tile_cell" {
@@ -429,10 +338,6 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], vm: &Value) -> Result<(), St
                       set_tile_cell_font_weight_default(&g);
                       set_tile_cell_gap_default(&g);
                       set_tile_cell_size_default(&g);
-                  }
-
-                  if field_path == "/tile_table" || field_path.starts_with("/tile_table/") {
-                      apply_id_table_tile_table_from_vm(&g, screen_vm)?;
                   }
 
             }
@@ -466,184 +371,6 @@ fn set_auto_solving_default(g: &crate::PuzzleState) {
     g.set_auto_solving(false);
 }
 
-fn set_auto_step_token_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("auto_step_token")) {
-        return set_auto_step_token_from_value(g, "/screen/vm/auto_step_token", value);
-    }
-
-    set_auto_step_token_default(g);
-    Ok(())
-}
-
-fn set_auto_step_token_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_auto_step_token(casted);
-    Ok(())
-
-}
-
-fn set_auto_step_token_default(g: &crate::PuzzleState) {
-    g.set_auto_step_token(i32::try_from(0i64).unwrap_or_default());
-}
-
-fn set_high_scores_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("high_scores")) {
-        return set_high_scores_from_value(g, "/screen/vm/high_scores", value);
-    }
-
-    set_high_scores_default(g);
-    Ok(())
-}
-
-fn set_high_scores_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string_list(value, path)?;
-    let model = slint::VecModel::from(
-    parsed
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<slint::SharedString>>(),
-);
-
-    g.set_high_scores(slint::ModelRc::new(model));
-    Ok(())
-
-}
-
-fn set_high_scores_default(g: &crate::PuzzleState) {
-    g.set_high_scores(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn set_hint_from_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("hint_from")) {
-        return set_hint_from_from_value(g, "/screen/vm/hint_from", value);
-    }
-
-    set_hint_from_default(g);
-    Ok(())
-}
-
-fn set_hint_from_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_hint_from(casted);
-    Ok(())
-
-}
-
-fn set_hint_from_default(g: &crate::PuzzleState) {
-    g.set_hint_from(i32::try_from(99i64).unwrap_or_default());
-}
-
-fn set_hint_text_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("hint_text")) {
-        return set_hint_text_from_value(g, "/screen/vm/hint_text", value);
-    }
-
-    set_hint_text_default(g);
-    Ok(())
-}
-
-fn set_hint_text_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string(value, path)?;
-    g.set_hint_text(parsed.into());
-    Ok(())
-
-}
-
-fn set_hint_text_default(g: &crate::PuzzleState) {
-    g.set_hint_text("".into());
-}
-
-fn set_hint_to_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("hint_to")) {
-        return set_hint_to_from_value(g, "/screen/vm/hint_to", value);
-    }
-
-    set_hint_to_default(g);
-    Ok(())
-}
-
-fn set_hint_to_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_hint_to(casted);
-    Ok(())
-
-}
-
-fn set_hint_to_default(g: &crate::PuzzleState) {
-    g.set_hint_to(i32::try_from(99i64).unwrap_or_default());
-}
-
-fn set_last_auto_step_ms_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("last_auto_step_ms")) {
-        return set_last_auto_step_ms_from_value(g, "/screen/vm/last_auto_step_ms", value);
-    }
-
-    set_last_auto_step_ms_default(g);
-    Ok(())
-}
-
-fn set_last_auto_step_ms_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_last_auto_step_ms(casted);
-    Ok(())
-
-}
-
-fn set_last_auto_step_ms_default(g: &crate::PuzzleState) {
-    g.set_last_auto_step_ms(i32::try_from(-1i64).unwrap_or_default());
-}
-
-fn set_last_second_tick_ms_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("last_second_tick_ms")) {
-        return set_last_second_tick_ms_from_value(g, "/screen/vm/last_second_tick_ms", value);
-    }
-
-    set_last_second_tick_ms_default(g);
-    Ok(())
-}
-
-fn set_last_second_tick_ms_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_last_second_tick_ms(casted);
-    Ok(())
-
-}
-
-fn set_last_second_tick_ms_default(g: &crate::PuzzleState) {
-    g.set_last_second_tick_ms(i32::try_from(0i64).unwrap_or_default());
-}
-
 fn set_moves_from_vm(
     g: &crate::PuzzleState,
     screen_vm: Option<&serde_json::Map<String, Value>>,
@@ -667,36 +394,6 @@ fn set_moves_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Re
 
 fn set_moves_default(g: &crate::PuzzleState) {
     g.set_moves(i32::try_from(0i64).unwrap_or_default());
-}
-
-fn set_recent_games_data_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("recent_games_data")) {
-        return set_recent_games_data_from_value(g, "/screen/vm/recent_games_data", value);
-    }
-
-    set_recent_games_data_default(g);
-    Ok(())
-}
-
-fn set_recent_games_data_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string_list(value, path)?;
-    let model = slint::VecModel::from(
-    parsed
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<slint::SharedString>>(),
-);
-
-    g.set_recent_games_data(slint::ModelRc::new(model));
-    Ok(())
-
-}
-
-fn set_recent_games_data_default(g: &crate::PuzzleState) {
-    g.set_recent_games_data(slint::ModelRc::new(slint::VecModel::from(vec![])));
 }
 
 fn set_running_from_vm(
@@ -745,255 +442,6 @@ fn set_seconds_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> 
 
 fn set_seconds_default(g: &crate::PuzzleState) {
     g.set_seconds(i32::try_from(0i64).unwrap_or_default());
-}
-
-fn set_solver_ctx_last_from_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_last_from")) {
-        return set_solver_ctx_last_from_from_value(g, "/screen/vm/solver_ctx_last_from", value);
-    }
-
-    set_solver_ctx_last_from_default(g);
-    Ok(())
-}
-
-fn set_solver_ctx_last_from_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_solver_ctx_last_from(casted);
-    Ok(())
-
-}
-
-fn set_solver_ctx_last_from_default(g: &crate::PuzzleState) {
-    g.set_solver_ctx_last_from(i32::try_from(-1i64).unwrap_or_default());
-}
-
-fn set_solver_ctx_last_to_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_last_to")) {
-        return set_solver_ctx_last_to_from_value(g, "/screen/vm/solver_ctx_last_to", value);
-    }
-
-    set_solver_ctx_last_to_default(g);
-    Ok(())
-}
-
-fn set_solver_ctx_last_to_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_solver_ctx_last_to(casted);
-    Ok(())
-
-}
-
-fn set_solver_ctx_last_to_default(g: &crate::PuzzleState) {
-    g.set_solver_ctx_last_to(i32::try_from(-1i64).unwrap_or_default());
-}
-
-fn set_solver_ctx_steps_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_ctx_steps")) {
-        return set_solver_ctx_steps_from_value(g, "/screen/vm/solver_ctx_steps", value);
-    }
-
-    set_solver_ctx_steps_default(g);
-    Ok(())
-}
-
-fn set_solver_ctx_steps_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_solver_ctx_steps(casted);
-    Ok(())
-
-}
-
-fn set_solver_ctx_steps_default(g: &crate::PuzzleState) {
-    g.set_solver_ctx_steps(i32::try_from(0i64).unwrap_or_default());
-}
-
-fn set_solver_mode_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_mode")) {
-        return set_solver_mode_from_value(g, "/screen/vm/solver_mode", value);
-    }
-
-    set_solver_mode_default(g);
-    Ok(())
-}
-
-fn set_solver_mode_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string(value, path)?;
-    g.set_solver_mode(parsed.into());
-    Ok(())
-
-}
-
-fn set_solver_mode_default(g: &crate::PuzzleState) {
-    g.set_solver_mode("auto".into());
-}
-
-fn set_solver_status_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_status")) {
-        return set_solver_status_from_value(g, "/screen/vm/solver_status", value);
-    }
-
-    set_solver_status_default(g);
-    Ok(())
-}
-
-fn set_solver_status_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string(value, path)?;
-    g.set_solver_status(parsed.into());
-    Ok(())
-
-}
-
-fn set_solver_status_default(g: &crate::PuzzleState) {
-    g.set_solver_status("Solver: idle".into());
-}
-
-fn set_solver_task_pending_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_task_pending")) {
-        return set_solver_task_pending_from_value(g, "/screen/vm/solver_task_pending", value);
-    }
-
-    set_solver_task_pending_default(g);
-    Ok(())
-}
-
-fn set_solver_task_pending_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_bool(value, path)?;
-    g.set_solver_task_pending(parsed);
-    Ok(())
-
-}
-
-fn set_solver_task_pending_default(g: &crate::PuzzleState) {
-    g.set_solver_task_pending(false);
-}
-
-fn set_solver_task_token_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("solver_task_token")) {
-        return set_solver_task_token_from_value(g, "/screen/vm/solver_task_token", value);
-    }
-
-    set_solver_task_token_default(g);
-    Ok(())
-}
-
-fn set_solver_task_token_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_solver_task_token(casted);
-    Ok(())
-
-}
-
-fn set_solver_task_token_default(g: &crate::PuzzleState) {
-    g.set_solver_task_token(i32::try_from(0i64).unwrap_or_default());
-}
-
-fn set_status_text_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("status_text")) {
-        return set_status_text_from_value(g, "/screen/vm/status_text", value);
-    }
-
-    set_status_text_default(g);
-    Ok(())
-}
-
-fn set_status_text_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_string(value, path)?;
-    g.set_status_text(parsed.into());
-    Ok(())
-
-}
-
-fn set_status_text_default(g: &crate::PuzzleState) {
-    g.set_status_text("Tap Shuffle to begin".into());
-}
-
-fn set_step_ms_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("step_ms")) {
-        return set_step_ms_from_value(g, "/screen/vm/step_ms", value);
-    }
-
-    set_step_ms_default(g);
-    Ok(())
-}
-
-fn set_step_ms_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_step_ms(casted);
-    Ok(())
-
-}
-
-fn set_step_ms_default(g: &crate::PuzzleState) {
-    g.set_step_ms(i32::try_from(100i64).unwrap_or_default());
-}
-
-fn set_tiles_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("tiles")) {
-        return set_tiles_from_value(g, "/screen/vm/tiles", value);
-    }
-
-    set_tiles_default(g);
-    Ok(())
-}
-
-fn set_tiles_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer_list(value, path)?;
-    let values = parsed
-    .into_iter()
-    .map(|entry| {
-        i32::try_from(entry)
-            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
-    })
-    .collect::<Result<Vec<i32>, String>>()?;
-let model = slint::VecModel::from(values);
-
-    g.set_tiles(slint::ModelRc::new(model));
-    Ok(())
-
-}
-
-fn set_tiles_default(g: &crate::PuzzleState) {
-    g.set_tiles(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(1i64).unwrap_or_default(), i32::try_from(2i64).unwrap_or_default(), i32::try_from(3i64).unwrap_or_default(), i32::try_from(4i64).unwrap_or_default(), i32::try_from(5i64).unwrap_or_default(), i32::try_from(6i64).unwrap_or_default(), i32::try_from(7i64).unwrap_or_default(), i32::try_from(8i64).unwrap_or_default(), i32::try_from(9i64).unwrap_or_default(), i32::try_from(10i64).unwrap_or_default(), i32::try_from(11i64).unwrap_or_default(), i32::try_from(12i64).unwrap_or_default(), i32::try_from(13i64).unwrap_or_default(), i32::try_from(14i64).unwrap_or_default(), i32::try_from(15i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
 }
 
 fn set_won_from_vm(
@@ -1119,104 +567,279 @@ fn set_action_button_height_default(g: &crate::PuzzleState) {
     g.set_action_button_height(i32::try_from(34i64).unwrap_or_default());
 }
 
-fn set_floating_tile_border_radius_from_component(
+fn set_board_hint_from_from_component(
     g: &crate::PuzzleState,
     component_vm: Option<&serde_json::Map<String, Value>>,
 ) -> Result<(), String> {
-    if let Some(value) = component_vm.and_then(|root| root.get("border_radius")) {
-        return set_floating_tile_border_radius_from_value(g, "/screen/vm/floating_tile/border_radius", value);
+    if let Some(value) = component_vm.and_then(|root| root.get("hint_from")) {
+        return set_board_hint_from_from_value(g, "/screen/vm/board/hint_from", value);
     }
 
-    set_floating_tile_border_radius_default(g);
+    set_board_hint_from_default(g);
     Ok(())
 }
 
-fn set_floating_tile_border_radius_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+fn set_board_hint_from_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
     let parsed = parse_integer(value, path)?;
     let casted = i32::try_from(parsed)
         .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_floating_tile_border_radius(casted);
+    g.set_board_hint_from(casted);
     Ok(())
 
 }
 
-fn set_floating_tile_border_radius_default(g: &crate::PuzzleState) {
-    g.set_floating_tile_border_radius(i32::try_from(6i64).unwrap_or_default());
+fn set_board_hint_from_default(g: &crate::PuzzleState) {
+    g.set_board_hint_from(i32::try_from(99i64).unwrap_or_default());
 }
 
-fn set_floating_tile_border_width_from_component(
+fn set_board_hint_to_from_component(
     g: &crate::PuzzleState,
     component_vm: Option<&serde_json::Map<String, Value>>,
 ) -> Result<(), String> {
-    if let Some(value) = component_vm.and_then(|root| root.get("border_width")) {
-        return set_floating_tile_border_width_from_value(g, "/screen/vm/floating_tile/border_width", value);
+    if let Some(value) = component_vm.and_then(|root| root.get("hint_to")) {
+        return set_board_hint_to_from_value(g, "/screen/vm/board/hint_to", value);
     }
 
-    set_floating_tile_border_width_default(g);
+    set_board_hint_to_default(g);
     Ok(())
 }
 
-fn set_floating_tile_border_width_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+fn set_board_hint_to_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
     let parsed = parse_integer(value, path)?;
     let casted = i32::try_from(parsed)
         .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_floating_tile_border_width(casted);
+    g.set_board_hint_to(casted);
     Ok(())
 
 }
 
-fn set_floating_tile_border_width_default(g: &crate::PuzzleState) {
-    g.set_floating_tile_border_width(i32::try_from(1i64).unwrap_or_default());
+fn set_board_hint_to_default(g: &crate::PuzzleState) {
+    g.set_board_hint_to(i32::try_from(99i64).unwrap_or_default());
 }
 
-fn set_floating_tile_font_size_from_component(
+fn set_board_tile_crop_x_from_component(
     g: &crate::PuzzleState,
     component_vm: Option<&serde_json::Map<String, Value>>,
 ) -> Result<(), String> {
-    if let Some(value) = component_vm.and_then(|root| root.get("font_size")) {
-        return set_floating_tile_font_size_from_value(g, "/screen/vm/floating_tile/font_size", value);
+    if let Some(value) = component_vm.and_then(|root| root.get("tile_crop_x")) {
+        return set_board_tile_crop_x_from_value(g, "/screen/vm/board/tile_crop_x", value);
     }
 
-    set_floating_tile_font_size_default(g);
+    set_board_tile_crop_x_default(g);
     Ok(())
 }
 
-fn set_floating_tile_font_size_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_floating_tile_font_size(casted);
+fn set_board_tile_crop_x_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer_list(value, path)?;
+    let values = parsed
+    .into_iter()
+    .map(|entry| {
+        i32::try_from(entry)
+            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
+    })
+    .collect::<Result<Vec<i32>, String>>()?;
+let model = slint::VecModel::from(values);
+
+    g.set_board_tile_crop_x(slint::ModelRc::new(model));
     Ok(())
 
 }
 
-fn set_floating_tile_font_size_default(g: &crate::PuzzleState) {
-    g.set_floating_tile_font_size(i32::try_from(16i64).unwrap_or_default());
+fn set_board_tile_crop_x_default(g: &crate::PuzzleState) {
+    g.set_board_tile_crop_x(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
 }
 
-fn set_floating_tile_font_weight_from_component(
+fn set_board_tile_crop_y_from_component(
     g: &crate::PuzzleState,
     component_vm: Option<&serde_json::Map<String, Value>>,
 ) -> Result<(), String> {
-    if let Some(value) = component_vm.and_then(|root| root.get("font_weight")) {
-        return set_floating_tile_font_weight_from_value(g, "/screen/vm/floating_tile/font_weight", value);
+    if let Some(value) = component_vm.and_then(|root| root.get("tile_crop_y")) {
+        return set_board_tile_crop_y_from_value(g, "/screen/vm/board/tile_crop_y", value);
     }
 
-    set_floating_tile_font_weight_default(g);
+    set_board_tile_crop_y_default(g);
     Ok(())
 }
 
-fn set_floating_tile_font_weight_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
-    let parsed = parse_integer(value, path)?;
-    let casted = i32::try_from(parsed)
-        .map_err(|_| format!("value out of range for Slint int at path {path}: {parsed}"))?;
-    g.set_floating_tile_font_weight(casted);
+fn set_board_tile_crop_y_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer_list(value, path)?;
+    let values = parsed
+    .into_iter()
+    .map(|entry| {
+        i32::try_from(entry)
+            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
+    })
+    .collect::<Result<Vec<i32>, String>>()?;
+let model = slint::VecModel::from(values);
+
+    g.set_board_tile_crop_y(slint::ModelRc::new(model));
     Ok(())
 
 }
 
-fn set_floating_tile_font_weight_default(g: &crate::PuzzleState) {
-    g.set_floating_tile_font_weight(i32::try_from(700i64).unwrap_or_default());
+fn set_board_tile_crop_y_default(g: &crate::PuzzleState) {
+    g.set_board_tile_crop_y(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
+}
+
+fn set_board_tile_labels_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("tile_labels")) {
+        return set_board_tile_labels_from_value(g, "/screen/vm/board/tile_labels", value);
+    }
+
+    set_board_tile_labels_default(g);
+    Ok(())
+}
+
+fn set_board_tile_labels_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string_list(value, path)?;
+    let model = slint::VecModel::from(
+    parsed
+        .into_iter()
+        .map(slint::SharedString::from)
+        .collect::<Vec<slint::SharedString>>(),
+);
+
+    g.set_board_tile_labels(slint::ModelRc::new(model));
+    Ok(())
+
+}
+
+fn set_board_tile_labels_default(g: &crate::PuzzleState) {
+    g.set_board_tile_labels(slint::ModelRc::new(slint::VecModel::from(vec!["1".into(), "2".into(), "3".into(), "4".into(), "5".into(), "6".into(), "7".into(), "8".into(), "9".into(), "10".into(), "11".into(), "12".into(), "13".into(), "14".into(), "15".into(), "".into()])));
+}
+
+fn set_board_tiles_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("tiles")) {
+        return set_board_tiles_from_value(g, "/screen/vm/board/tiles", value);
+    }
+
+    set_board_tiles_default(g);
+    Ok(())
+}
+
+fn set_board_tiles_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_integer_list(value, path)?;
+    let values = parsed
+    .into_iter()
+    .map(|entry| {
+        i32::try_from(entry)
+            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
+    })
+    .collect::<Result<Vec<i32>, String>>()?;
+let model = slint::VecModel::from(values);
+
+    g.set_board_tiles(slint::ModelRc::new(model));
+    Ok(())
+
+}
+
+fn set_board_tiles_default(g: &crate::PuzzleState) {
+    g.set_board_tiles(slint::ModelRc::new(slint::VecModel::from(vec![i32::try_from(1i64).unwrap_or_default(), i32::try_from(2i64).unwrap_or_default(), i32::try_from(3i64).unwrap_or_default(), i32::try_from(4i64).unwrap_or_default(), i32::try_from(5i64).unwrap_or_default(), i32::try_from(6i64).unwrap_or_default(), i32::try_from(7i64).unwrap_or_default(), i32::try_from(8i64).unwrap_or_default(), i32::try_from(9i64).unwrap_or_default(), i32::try_from(10i64).unwrap_or_default(), i32::try_from(11i64).unwrap_or_default(), i32::try_from(12i64).unwrap_or_default(), i32::try_from(13i64).unwrap_or_default(), i32::try_from(14i64).unwrap_or_default(), i32::try_from(15i64).unwrap_or_default(), i32::try_from(0i64).unwrap_or_default()])));
+}
+
+fn set_sidebar_high_scores_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("high_scores")) {
+        return set_sidebar_high_scores_from_value(g, "/screen/vm/sidebar/high_scores", value);
+    }
+
+    set_sidebar_high_scores_default(g);
+    Ok(())
+}
+
+fn set_sidebar_high_scores_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string_list(value, path)?;
+    let model = slint::VecModel::from(
+    parsed
+        .into_iter()
+        .map(slint::SharedString::from)
+        .collect::<Vec<slint::SharedString>>(),
+);
+
+    g.set_sidebar_high_scores(slint::ModelRc::new(model));
+    Ok(())
+
+}
+
+fn set_sidebar_high_scores_default(g: &crate::PuzzleState) {
+    g.set_sidebar_high_scores(slint::ModelRc::new(slint::VecModel::from(vec![])));
+}
+
+fn set_sidebar_hint_text_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("hint_text")) {
+        return set_sidebar_hint_text_from_value(g, "/screen/vm/sidebar/hint_text", value);
+    }
+
+    set_sidebar_hint_text_default(g);
+    Ok(())
+}
+
+fn set_sidebar_hint_text_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string(value, path)?;
+    g.set_sidebar_hint_text(parsed.into());
+    Ok(())
+
+}
+
+fn set_sidebar_hint_text_default(g: &crate::PuzzleState) {
+    g.set_sidebar_hint_text("".into());
+}
+
+fn set_sidebar_solver_status_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("solver_status")) {
+        return set_sidebar_solver_status_from_value(g, "/screen/vm/sidebar/solver_status", value);
+    }
+
+    set_sidebar_solver_status_default(g);
+    Ok(())
+}
+
+fn set_sidebar_solver_status_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string(value, path)?;
+    g.set_sidebar_solver_status(parsed.into());
+    Ok(())
+
+}
+
+fn set_sidebar_solver_status_default(g: &crate::PuzzleState) {
+    g.set_sidebar_solver_status("Solver: idle".into());
+}
+
+fn set_sidebar_status_text_from_component(
+    g: &crate::PuzzleState,
+    component_vm: Option<&serde_json::Map<String, Value>>,
+) -> Result<(), String> {
+    if let Some(value) = component_vm.and_then(|root| root.get("status_text")) {
+        return set_sidebar_status_text_from_value(g, "/screen/vm/sidebar/status_text", value);
+    }
+
+    set_sidebar_status_text_default(g);
+    Ok(())
+}
+
+fn set_sidebar_status_text_from_value(g: &crate::PuzzleState, path: &str, value: &Value) -> Result<(), String> {
+    let parsed = parse_string(value, path)?;
+    g.set_sidebar_status_text(parsed.into());
+    Ok(())
+
+}
+
+fn set_sidebar_status_text_default(g: &crate::PuzzleState) {
+    g.set_sidebar_status_text("".into());
 }
 
 fn set_tile_cell_board_padding_from_component(
@@ -1394,201 +1017,6 @@ fn set_tile_cell_size_default(g: &crate::PuzzleState) {
     g.set_tile_cell_size(i32::try_from(52i64).unwrap_or_default());
 }
 
-fn set_tile_table_ids_from_parsed(
-    g: &crate::PuzzleState,
-    parsed: &IdTableParsed,
-    path: &str,
-) -> Result<(), String> {
-    let _ = path;
-let values = parsed.ids.clone();
-
-    let model = slint::VecModel::from(
-    values
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<slint::SharedString>>(),
-);
-
-    g.set_tile_table_ids(slint::ModelRc::new(model));
-    Ok(())
-}
-
-fn set_tile_table_ids_default(g: &crate::PuzzleState) {
-    g.set_tile_table_ids(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn set_tile_table_label_from_parsed(
-    g: &crate::PuzzleState,
-    parsed: &IdTableParsed,
-    path: &str,
-) -> Result<(), String> {
-    let raw_values = parsed
-        .columns
-        .get("label")
-        .cloned()
-        .ok_or_else(|| format!("missing id_table column 'label'"))?;
-if raw_values.len() != parsed.ids.len() {
-    return Err(format!(
-        "inconsistent id_table column 'label' length: expected {}, got {}",
-        parsed.ids.len(),
-        raw_values.len()
-    ));
-}
-let values = parse_string_list(&Value::Array(raw_values), &format!("{path}/label"))?;
-
-    let model = slint::VecModel::from(
-    values
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<slint::SharedString>>(),
-);
-
-    g.set_tile_table_label(slint::ModelRc::new(model));
-    Ok(())
-}
-
-fn set_tile_table_label_default(g: &crate::PuzzleState) {
-    g.set_tile_table_label(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn set_tile_table_pos_from_parsed(
-    g: &crate::PuzzleState,
-    parsed: &IdTableParsed,
-    path: &str,
-) -> Result<(), String> {
-    let raw_values = parsed
-        .columns
-        .get("pos")
-        .cloned()
-        .ok_or_else(|| format!("missing id_table column 'pos'"))?;
-if raw_values.len() != parsed.ids.len() {
-    return Err(format!(
-        "inconsistent id_table column 'pos' length: expected {}, got {}",
-        parsed.ids.len(),
-        raw_values.len()
-    ));
-}
-let values = parse_integer_list(&Value::Array(raw_values), &format!("{path}/pos"))?;
-
-    let values = values
-    .into_iter()
-    .map(|entry| {
-        i32::try_from(entry)
-            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
-    })
-    .collect::<Result<Vec<i32>, String>>()?;
-let model = slint::VecModel::from(values);
-
-    g.set_tile_table_pos(slint::ModelRc::new(model));
-    Ok(())
-}
-
-fn set_tile_table_pos_default(g: &crate::PuzzleState) {
-    g.set_tile_table_pos(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn set_tile_table_crop_x_from_parsed(
-    g: &crate::PuzzleState,
-    parsed: &IdTableParsed,
-    path: &str,
-) -> Result<(), String> {
-    let raw_values = parsed
-        .columns
-        .get("crop_x")
-        .cloned()
-        .ok_or_else(|| format!("missing id_table column 'crop_x'"))?;
-if raw_values.len() != parsed.ids.len() {
-    return Err(format!(
-        "inconsistent id_table column 'crop_x' length: expected {}, got {}",
-        parsed.ids.len(),
-        raw_values.len()
-    ));
-}
-let values = parse_integer_list(&Value::Array(raw_values), &format!("{path}/crop_x"))?;
-
-    let values = values
-    .into_iter()
-    .map(|entry| {
-        i32::try_from(entry)
-            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
-    })
-    .collect::<Result<Vec<i32>, String>>()?;
-let model = slint::VecModel::from(values);
-
-    g.set_tile_table_crop_x(slint::ModelRc::new(model));
-    Ok(())
-}
-
-fn set_tile_table_crop_x_default(g: &crate::PuzzleState) {
-    g.set_tile_table_crop_x(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn set_tile_table_crop_y_from_parsed(
-    g: &crate::PuzzleState,
-    parsed: &IdTableParsed,
-    path: &str,
-) -> Result<(), String> {
-    let raw_values = parsed
-        .columns
-        .get("crop_y")
-        .cloned()
-        .ok_or_else(|| format!("missing id_table column 'crop_y'"))?;
-if raw_values.len() != parsed.ids.len() {
-    return Err(format!(
-        "inconsistent id_table column 'crop_y' length: expected {}, got {}",
-        parsed.ids.len(),
-        raw_values.len()
-    ));
-}
-let values = parse_integer_list(&Value::Array(raw_values), &format!("{path}/crop_y"))?;
-
-    let values = values
-    .into_iter()
-    .map(|entry| {
-        i32::try_from(entry)
-            .map_err(|_| format!("value out of range for Slint int at path {path}: {entry}"))
-    })
-    .collect::<Result<Vec<i32>, String>>()?;
-let model = slint::VecModel::from(values);
-
-    g.set_tile_table_crop_y(slint::ModelRc::new(model));
-    Ok(())
-}
-
-fn set_tile_table_crop_y_default(g: &crate::PuzzleState) {
-    g.set_tile_table_crop_y(slint::ModelRc::new(slint::VecModel::from(vec![])));
-}
-
-fn apply_id_table_tile_table_from_vm(
-    g: &crate::PuzzleState,
-    screen_vm: Option<&serde_json::Map<String, Value>>,
-) -> Result<(), String> {
-    if let Some(value) = screen_vm.and_then(|root| root.get("tile_table")) {
-        return apply_id_table_tile_table_from_value(g, value, "/screen/vm/tile_table");
-    }
-
-    set_tile_table_ids_default(g);
-    set_tile_table_label_default(g);
-    set_tile_table_pos_default(g);
-    set_tile_table_crop_x_default(g);
-    set_tile_table_crop_y_default(g);
-    Ok(())
-}
-
-fn apply_id_table_tile_table_from_value(
-    g: &crate::PuzzleState,
-    value: &Value,
-    path: &str,
-) -> Result<(), String> {
-    let parsed = parse_id_table(value, path)?;
-    set_tile_table_ids_from_parsed(g, &parsed, path)?;
-    set_tile_table_label_from_parsed(g, &parsed, path)?;
-    set_tile_table_pos_from_parsed(g, &parsed, path)?;
-    set_tile_table_crop_x_from_parsed(g, &parsed, path)?;
-    set_tile_table_crop_y_from_parsed(g, &parsed, path)?;
-    Ok(())
-}
-
 
 fn bump_vm_rev(ui: &AppWindow) {
     let next = ui.get_vm_rev().wrapping_add(1);
@@ -1647,51 +1075,4 @@ fn parse_string_list(value: &Value, path: &str) -> Result<Vec<String>, String> {
         .collect()
 }
 
-struct IdTableParsed {
-    ids: Vec<String>,
-    columns: std::collections::BTreeMap<String, Vec<Value>>,
-}
-
-fn parse_id_table(value: &Value, path: &str) -> Result<IdTableParsed, String> {
-    let object = value
-        .as_object()
-        .ok_or_else(|| format!("expected id_table object at path {path}"))?;
-
-    let order = object
-        .get("order")
-        .and_then(Value::as_array)
-        .ok_or_else(|| format!("missing id_table order at path {path}"))?;
-
-    let by_id = object
-        .get("by_id")
-        .and_then(Value::as_object)
-        .ok_or_else(|| format!("missing id_table by_id at path {path}"))?;
-
-    let mut ids = Vec::with_capacity(order.len());
-    let mut columns: std::collections::BTreeMap<String, Vec<Value>> =
-        std::collections::BTreeMap::new();
-
-    for (index, id_value) in order.iter().enumerate() {
-        let id = id_value
-            .as_str()
-            .ok_or_else(|| format!("expected id string at path {path}/order/{index}"))?
-            .to_owned();
-
-        let row = by_id
-            .get(&id)
-            .and_then(Value::as_object)
-            .ok_or_else(|| format!("missing id_table row for id '{id}' at path {path}"))?;
-
-        ids.push(id);
-
-        for (column, column_value) in row {
-            columns
-                .entry(column.clone())
-                .or_insert_with(Vec::new)
-                .push(column_value.clone());
-        }
-    }
-
-    Ok(IdTableParsed { ids, columns })
-}
 

@@ -1,0 +1,63 @@
+import { Theme } from "../theme.slint";
+import { TileCell } from "tile_cell.slint";
+
+export component PuzzleBoard inherits Rectangle {
+    in property <[int]> tiles;
+    in property <[string]> tile_labels;
+    in property <[int]> tile_crop_x;
+    in property <[int]> tile_crop_y;
+    in property <int> hint_from: 99;
+    in property <int> hint_to: 99;
+    in property <bool> won: false;
+
+    in property <int> cell_padding: 10;
+    in property <int> cell_gap: 8;
+    in property <int> cell_border_radius: 6;
+    in property <int> cell_border_width: 1;
+    in property <int> cell_font_size: 18;
+    in property <int> cell_font_weight: 700;
+
+    callback tile_tapped(index: string);
+
+    property <length> board_padding: cell_padding * 1px;
+    property <length> gap: cell_gap * 1px;
+    property <length> cell_size: (root.width - board_padding * 2 - gap * 3) / 4;
+
+    border-radius: 6px;
+    background: Theme.bg-inset;
+    clip: true;
+
+    // Show full image when puzzle is solved
+    if root.won: Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("../assets/slide_puzzle.png");
+        image-fit: fill;
+    }
+
+    // Show tile grid when playing
+    if !root.won: VerticalLayout {
+        padding: root.board_padding;
+        spacing: root.gap;
+
+        for row_idx in 4: HorizontalLayout {
+            spacing: root.gap;
+
+            for col_idx in 4: TileCell {
+                tile_value: root.tiles[row_idx * 4 + col_idx];
+                tile_index: row_idx * 4 + col_idx;
+                label: root.tile_labels[row_idx * 4 + col_idx];
+                crop_x: root.tile_crop_x[row_idx * 4 + col_idx];
+                crop_y: root.tile_crop_y[row_idx * 4 + col_idx];
+                hint_from: root.hint_from;
+                hint_to: root.hint_to;
+                style_size: root.cell_size;
+                style_border_radius: root.cell_border_radius;
+                style_border_width: root.cell_border_width;
+                style_font_size: root.cell_font_size;
+                style_font_weight: root.cell_font_weight;
+                tapped(index) => { root.tile_tapped(index); }
+            }
+        }
+    }
+}
