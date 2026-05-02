@@ -23,6 +23,7 @@ fn screen_id_from_vm(vm: &Value) -> ScreenId {
         Some("counter") => ScreenId::Counter,
         Some("hello") => ScreenId::Hello,
         Some("puzzle") => ScreenId::Puzzle,
+        // Fallthrough: unknown screen names map to the first screen as a safe default.
         _ => ScreenId::Counter,
     }
 }

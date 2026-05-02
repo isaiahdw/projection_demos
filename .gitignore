@@ -25,6 +25,12 @@ projection_demos-*.tar
 # macOS Finder metadata
 .DS_Store
 
-# Built Slint UI host binaries (platform-specific, generated locally).
-/priv/ui_host/ui_host
-/priv/ui_host/ui_host.exe
+# Built Slint UI host binaries (per-target, generated locally).
+/priv/ui_host/
+
+# Symlink created by mix projection.codegen — points at the local
+# projection source path, so machine-specific.
+/slint/ui_host/.projection
+
+# Cargo build artifacts.
+/slint/ui_host/target/

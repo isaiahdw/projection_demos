@@ -3,6 +3,10 @@ defmodule ProjectionDemos.Demo do
   Starts the Projection session for local development.
   """
 
+  # Bake the target at compile time so this resolves correctly inside a
+  # release where `Mix.target/0` is not available.
+  @target Mix.target()
+
   @spec start() :: Supervisor.on_start()
   def start do
     Projection.start_session(
@@ -28,11 +32,9 @@ defmodule ProjectionDemos.Demo do
   end
 
   defp ui_host_command do
-    suffix = if match?({:win32, _}, :os.type()), do: ".exe", else: ""
-
     :projection_demos
     |> :code.priv_dir()
     |> to_string()
-    |> Path.join("ui_host/ui_host" <> suffix)
+    |> Path.join("ui_host/#{@target}/ui_host")
   end
 end
