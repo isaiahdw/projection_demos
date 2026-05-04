@@ -14,7 +14,7 @@ defmodule ProjectionDemos.Demo do
       session_name: ProjectionDemos.ProjectionSession,
       host_bridge_name: ProjectionDemos.ProjectionHostBridge,
       router: ProjectionDemos.Router,
-      route: "puzzle",
+      route: :puzzle,
       command: ui_host_command(),
       tick_ms: 100
     )

@@ -30,6 +30,11 @@ pub fn apply_patch(ui: &AppWindow, ops: &[PatchOp], _vm: &Value) -> Result<(), S
                   }
 
             }
+            // Forward-compat envelope: unknown op_types are
+            // logged + skipped at the outer Patch handler. This
+            // arm exists so the generated code still type-checks
+            // when PatchOp gains future variants.
+            PatchOp::Unknown { .. } => {}
         }
     }
 

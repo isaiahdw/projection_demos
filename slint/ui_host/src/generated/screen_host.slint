@@ -11,18 +11,18 @@ import { Routes } from "routes.slint";
 
 export component ScreenHost inherits VerticalLayout {
     in property <int> vm_rev: 0;
-    in property <string> active_screen: "hello";
+    in property <string> active_screen: "counter";
     callback ui_intent(intent_name: string, intent_arg: string);
     callback navigate(route_name: string, params_json: string);
 
     spacing: 0px;
 
-    if root.active_screen == Routes.hello: HelloScreen {
-            greeting: HelloState.greeting;
-    }
-
     if root.active_screen == Routes.counter: CounterScreen {
             count: CounterState.count;
+    }
+
+    if root.active_screen == Routes.hello: HelloScreen {
+            greeting: HelloState.greeting;
     }
 
     if root.active_screen == Routes.puzzle: PuzzleScreen {

@@ -12,7 +12,7 @@ export { ErrorState } from "error_state.slint";
 export component AppWindow inherits Window {
     in property <int> vm_rev: 0;
     in property <string> app_title: "Projection";
-    in property <string> active_screen: "hello";
+    in property <string> active_screen: "counter";
     in property <bool> nav_can_back: false;
 
     callback ui_intent(intent_name: string, intent_arg: string);
